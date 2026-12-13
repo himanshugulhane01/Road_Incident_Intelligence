@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Upload, X, Film, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Upload, X, Film } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
 interface VideoUploadModalProps {
@@ -32,12 +32,17 @@ export const VideoUploadModal: React.FC<VideoUploadModalProps> = ({ isOpen, onCl
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       const file = e.dataTransfer.files[0];
       setSelectedFile(file);
+      setUploadedVideo(file);
+      onClose();
     }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      setSelectedFile(e.target.files[0]);
+      const file = e.target.files[0];
+      setSelectedFile(file);
+      setUploadedVideo(file);
+      onClose();
     }
   };
 
@@ -49,17 +54,24 @@ export const VideoUploadModal: React.FC<VideoUploadModalProps> = ({ isOpen, onCl
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-      <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 text-slate-100 shadow-2xl space-y-5">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/60 backdrop-blur-xs p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="bg-white border border-[#E2E8F0] rounded-2xl max-w-lg w-full p-6 text-[#0F172A] shadow-2xl space-y-5">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-          <div className="flex items-center gap-2">
-            <Film className="w-5 h-5 text-sky-400" />
-            <h3 className="font-bold text-base text-slate-100">Upload Video or Select CCTV Stream</h3>
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3.5">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[#0F172A] text-[#EA580C] flex items-center justify-center">
+              <Film className="w-4 h-4" />
+            </div>
+            <h3 className="font-bold text-base text-[#0F172A]">Upload Video or Select Camera Feed</h3>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-200"
+            className="p-1.5 rounded-lg bg-[#F8FAFC] hover:bg-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -72,12 +84,12 @@ export const VideoUploadModal: React.FC<VideoUploadModalProps> = ({ isOpen, onCl
           onDragOver={handleDrag}
           onDrop={handleDrop}
           onClick={() => inputRef.current?.click()}
-          className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all ${
+          className={`border-2 border-dashed rounded-xl p-7 text-center cursor-pointer transition-all ${
             dragActive
-              ? 'border-sky-400 bg-sky-950/30'
+              ? 'border-[#EA580C] bg-[#FFF7ED]'
               : selectedFile
-              ? 'border-sky-500/70 bg-slate-950/60'
-              : 'border-slate-700 hover:border-slate-500 bg-slate-950/40'
+              ? 'border-[#0284C7] bg-[#F0F9FF]'
+              : 'border-[#CBD5E1] hover:border-[#0F172A] bg-[#F8FAFC]'
           }`}
         >
           <input
@@ -87,31 +99,33 @@ export const VideoUploadModal: React.FC<VideoUploadModalProps> = ({ isOpen, onCl
             className="hidden"
             onChange={handleFileChange}
           />
-          <Upload className="w-8 h-8 mx-auto text-slate-400 mb-2" />
+          <div className="w-11 h-11 rounded-xl bg-white border border-[#E2E8F0] shadow-xs flex items-center justify-center mx-auto mb-3">
+            <Upload className="w-5 h-5 text-[#EA580C]" />
+          </div>
           {selectedFile ? (
             <div>
-              <div className="text-sm font-semibold text-sky-300">{selectedFile.name}</div>
-              <div className="text-xs text-slate-400 mt-1 font-mono">
-                {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB — Ready for AI analysis
+              <div className="text-sm font-bold text-[#0F172A]">{selectedFile.name}</div>
+              <div className="text-xs text-[#64748B] mt-1 font-mono-tech">
+                {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB — Ready for ANPR scan
               </div>
             </div>
           ) : (
             <div>
-              <p className="text-sm font-medium text-slate-200">
-                Drag and drop your traffic video file here, or{' '}
-                <span className="text-sky-400 underline">browse</span>
+              <p className="text-sm font-semibold text-[#0F172A]">
+                Drag and drop traffic video here, or{' '}
+                <span className="text-[#EA580C] underline">browse</span>
               </p>
-              <p className="text-xs text-slate-400 mt-1">Supports MP4, WebM, MOV</p>
+              <p className="text-xs text-[#64748B] mt-1">Supports MP4, WebM, MOV — starts plate scan automatically</p>
             </div>
           )}
         </div>
 
         {/* Sample Camera Streams */}
         <div>
-          <div className="text-xs font-mono text-slate-400 uppercase tracking-wider mb-2">
-            Or Switch to Live Simulated CCTV Feeds:
+          <div className="text-[11px] font-mono-tech font-bold text-[#64748B] uppercase tracking-wider mb-2.5">
+            Or Switch to Simulated CCTV Feeds
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2.5">
             {cameras.map((cam) => (
               <button
                 key={cam.id}
@@ -119,33 +133,33 @@ export const VideoUploadModal: React.FC<VideoUploadModalProps> = ({ isOpen, onCl
                   loadSamplePreset(cam.id);
                   onClose();
                 }}
-                className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-sky-500/50 hover:bg-slate-800 text-left text-xs transition-all cursor-pointer group"
+                className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#0F172A] hover:bg-[#F1F5F9] text-left text-xs transition-all cursor-pointer group"
               >
-                <div className="font-bold text-slate-200 group-hover:text-sky-400 flex items-center justify-between">
-                  <span>{cam.id}</span>
-                  <span className="text-[10px] font-mono text-sky-400">● LIVE</span>
+                <div className="font-bold text-[#0F172A] group-hover:text-[#EA580C] flex items-center justify-between">
+                  <span className="font-mono-tech">{cam.id}</span>
+                  <span className="text-[10px] font-mono-tech text-[#10B981]">● LIVE</span>
                 </div>
-                <div className="text-[11px] text-slate-400 truncate mt-0.5">{cam.location}</div>
+                <div className="text-[11px] text-[#64748B] truncate mt-0.5">{cam.location}</div>
               </button>
             ))}
           </div>
         </div>
 
         {/* Modal Actions */}
-        <div className="flex items-center justify-end gap-2 pt-3 border-slate-800">
+        <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E2E8F0]">
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium cursor-pointer"
+            className="btn-ghost px-4 py-2 text-xs"
           >
             Cancel
           </button>
           <button
             disabled={!selectedFile}
             onClick={handleConfirmUpload}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
               selectedFile
-                ? 'bg-sky-600 hover:bg-sky-500 text-white cursor-pointer'
-                : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                ? 'btn-primary cursor-pointer'
+                : 'bg-[#F1F5F9] text-[#94A3B8] border border-[#E2E8F0] cursor-not-allowed'
             }`}
           >
             Load & Analyze Video

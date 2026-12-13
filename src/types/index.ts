@@ -44,6 +44,8 @@ export interface DetectionEvent {
   vehicleType?: string;
   details?: string;
   isSimulated?: boolean;
+  plateCropDataUrl?: string;
+  source?: 'LOCAL_ANPR' | 'GEMINI_VISION' | 'SIMULATION';
 }
 
 export interface Incident {
@@ -96,7 +98,8 @@ export interface VehicleRecord {
   status: 'Clean' | 'Under Review' | 'Flagged' | 'Blacklisted';
   trackingId: string;
   recentSpeed: number;
-  isSimulated: true;
+  isSimulated: boolean;
+  plateCropDataUrl?: string;
 }
 
 export interface PersonRecord {
@@ -110,7 +113,7 @@ export interface PersonRecord {
   associatedVehicles: string[];
   totalDetections: number;
   status: 'Normal' | 'Flagged Violation' | 'Under Review';
-  isSimulated: true;
+  isSimulated: boolean;
 }
 
 export interface Camera {
@@ -137,7 +140,7 @@ export interface SystemStats {
   averageConfidence: number;
   systemStatus: 'ONLINE' | 'DEGRADED' | 'OFFLINE';
   aiEngineStatus: 'ACTIVE' | 'STANDBY' | 'ERROR';
-  detectionEngineMode: 'SIMULATION MODE' | 'MANUAL REPORTING' | 'YOLO-V8' | 'YOLO-V11';
+  detectionEngineMode: 'SIMULATION MODE' | 'MANUAL REPORTING' | 'REAL ANPR + CV' | 'YOLO-V8' | 'YOLO-V11';
 }
 
 export interface AppSettings {

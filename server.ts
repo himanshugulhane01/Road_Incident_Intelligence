@@ -1,8 +1,10 @@
+import 'dotenv/config';
 import express, { Request, Response } from 'express';
 import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
+import { GoogleGenAI } from '@google/genai';
 import {
   MockAlertRepository,
   MockCameraRepository,
@@ -13,17 +15,26 @@ import {
 } from './src/repositories';
 import { DEMO_SCENARIO_EVENTS } from './src/detection';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const rawDir =
+  typeof __dirname !== 'undefined'
+    ? __dirname
+    : path.dirname(fileURLToPath(import.meta.url));
+const resolvedDir = path.basename(rawDir) === 'dist' ? path.dirname(rawDir) : rawDir;
+
+function getGeminiClient(): GoogleGenAI | null {
+  const key = process.env.GEMINI_API_KEY?.trim();
+  if (!key || key === 'MY_GEMINI_API_KEY') return null;
+  return new GoogleGenAI({ apiKey: key });
+}
 
 async function startServer() {
   const app = express();
   const PORT = Number(process.env.PORT) || 3000;
 
-  app.use(express.json());
-  app.use('/VP', express.static(path.join(__dirname, 'VP')));
-  app.use('/VP', express.static(path.join(__dirname, 'public/VP')));
-  app.use('/public', express.static(path.join(__dirname, 'public')));
+  app.use(express.json({ limit: '15mb' }));
+  app.use('/VP', express.static(path.join(resolvedDir, 'VP')));
+  app.use('/VP', express.static(path.join(resolvedDir, 'public/VP')));
+  app.use('/public', express.static(path.join(resolvedDir, 'public')));
 
   // Initialize Repositories (Mock implementations ready for MongoDB / PostgreSQL)
   const detectionRepo = new MockDetectionRepository();
@@ -200,6 +211,69 @@ async function startServer() {
       success: true,
       status: 'ANALYSIS_STOPPED',
     });
+  });
+
+  // Real ANPR / Vision Status & Frame Analysis (uses Gemini Vision if GEMINI_API_KEY is configured)
+  app.get('/api/anpr/status', (_req: Request, res: Response) => {
+    const geminiAvailable = Boolean(getGeminiClient());
+    res.json({
+      geminiAvailable,
+      localAnprAvailable: true,
+      mode: geminiAvailable ? 'GEMINI_VISION + LOCAL_ANPR' : 'LOCAL_ANPR',
+    });
+  });
+
+  app.post('/api/anpr/analyze-frame', async (req: Request, res: Response) => {
+    const ai = getGeminiClient();
+    if (!ai) {
+      return res.json({ available: false, detections: [] });
+    }
+
+    const { imageBase64, mimeType = 'image/jpeg' } = req.body || {};
+    if (!imageBase64 || typeof imageBase64 !== 'string') {
+      return res.status(400).json({ error: 'imageBase64 is required' });
+    }
+
+    try {
+      const cleanBase64 = imageBase64.replace(/^data:image\/\w+;base64,/, '');
+      const prompt = [
+        'Analyze this traffic/road camera image for vehicles, pedestrians, license plates, and safety violations.',
+        'Return ONLY valid JSON with key "detections" as an array of objects.',
+        'Each object must have:',
+        '- "category": one of "NUMBER_PLATE", "VEHICLE", "PERSON", "NO_HELMET", "HELMET", "TRIPLE_RIDING", "WRONG_SIDE"',
+        '- "vehicleType": string like "Car", "Sedan", "SUV", "Motorcycle", "Truck", "Bus", "Auto-Rickshaw" (if applicable)',
+        '- "numberPlate": uppercase alphanumeric string with no spaces/hyphens ONLY if a license plate is actually readable, otherwise null',
+        '- "confidence": number 0 to 100',
+        '- "bbox": { "x": number, "y": number, "width": number, "height": number } in percentages 0-100 of image width/height',
+        '- "color": vehicle color string if visible',
+        '- "details": short description',
+        'Do not invent or hallucinate license plates. Only return numberPlate if characters are genuinely legible.',
+      ].join('\n');
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-2.5-flash',
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              { text: prompt },
+              { inlineData: { mimeType, data: cleanBase64 } },
+            ],
+          },
+        ],
+        config: {
+          responseMimeType: 'application/json',
+        },
+      });
+
+      const rawText = response.text || '{"detections":[]}';
+      const parsed = JSON.parse(rawText);
+      const detections = Array.isArray(parsed?.detections) ? parsed.detections : [];
+      return res.json({ available: true, detections });
+    } catch (err) {
+      console.error('[RoadGuard ANPR] Gemini frame analysis fallback:', err);
+      return res.json({ available: false, detections: [] });
+    }
   });
 
   const httpServer = http.createServer(app);

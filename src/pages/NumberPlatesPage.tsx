@@ -20,35 +20,25 @@ export const NumberPlatesPage: React.FC = () => {
   return (
     <div className="space-y-6 select-none">
       {/* Header Banner */}
-      <div
-        className="glass-panel rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4"
-        style={{
-          background: 'linear-gradient(135deg, #FFFFFF 0%, #FFF5F0 100%)',
-          border: '1px solid rgba(255, 87, 34, 0.15)',
-          boxShadow: '0 12px 36px -4px rgba(255, 87, 34, 0.12)',
-        }}
-      >
-        <div className="flex items-center gap-4">
-          <div
-            className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-md"
-            style={{ background: 'linear-gradient(135deg, #FF7043, #FF5722)' }}
-          >
-            <CreditCard className="w-6 h-6 text-white" />
+      <div className="bg-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 border border-[#E2E8F0] shadow-xs">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-[#0F172A] text-[#EA580C] shrink-0">
+            <CreditCard className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-lg font-extrabold flex items-center gap-2.5 text-[#1C1917]">
+            <h1 className="text-lg font-bold flex items-center gap-2.5 text-[#0F172A]">
               <span>ANPR — Automated Number Plate Recognition</span>
               <span className="badge-warning font-bold">98.4% ACCURACY</span>
             </h1>
-            <p className="text-xs mt-1 font-semibold text-[#78716C]">
-              High-accuracy OCR plate extraction · Vehicle make & color classification pipeline
+            <p className="text-xs mt-0.5 font-medium text-[#64748B]">
+              OCR plate extraction · Vehicle class & registration tracking registry
             </p>
           </div>
         </div>
         <div className="flex items-center gap-3">
           <button
             onClick={() => exportDataAsCSV(vehicles.map(v => ({ VehicleID: v.vehicleId, NumberPlate: v.numberPlate, Type: v.vehicleType, MakeModel: v.makeModel, Color: v.color, Status: v.status, FirstDetected: v.firstDetected, TotalDetections: v.totalDetections })), 'RoadGuard_NumberPlates_Forensics')}
-            className="btn-primary flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-extrabold shadow-md"
+            className="h-9 btn-primary flex items-center gap-2 px-4 py-0 rounded-xl text-xs font-bold"
           >
             <Download className="w-4 h-4 text-white" /> <span>Export CSV</span>
           </button>
@@ -56,27 +46,28 @@ export const NumberPlatesPage: React.FC = () => {
       </div>
 
       {/* Filter Bar */}
-      <div className="bg-white rounded-3xl p-5 shadow-lg border border-black/5 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3 flex-1 max-w-md">
+      <div className="bg-white rounded-2xl p-4 shadow-xs border border-[#E2E8F0] flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3 flex-1 min-w-[240px] max-w-md">
           <div className="relative w-full">
-            <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-[#FF5722]" />
+            <Search className="w-4 h-4 absolute left-3.5 top-3 text-[#EA580C]" />
             <input
               type="text"
-              placeholder="Search plate (e.g. MH12AB9842), model, or ID..."
+              placeholder="Search plate (e.g. JK01AU0008), model, or ID..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="input-field pl-10 text-xs font-semibold"
+              className="input-field pl-10 h-10 text-xs font-semibold"
             />
           </div>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
-            <Filter className="w-3.5 h-3.5 text-[#FF5722]" />
-            <span className="text-xs font-extrabold text-[#78716C]">Vehicle Type:</span>
+            <Filter className="w-3.5 h-3.5 text-[#EA580C]" />
+            <span className="text-xs font-bold text-[#475569] whitespace-nowrap">Vehicle Type:</span>
             <select
               value={vehicleTypeFilter}
               onChange={(e) => setVehicleTypeFilter(e.target.value)}
-              className="input-field text-xs font-bold"
+              className="input-field h-10 py-0 text-xs font-bold"
+              style={{ width: 'auto' }}
             >
               <option value="ALL">All Types</option>
               <option value="Motorcycle">Motorcycle</option>
@@ -108,11 +99,28 @@ export const NumberPlatesPage: React.FC = () => {
                 {v.numberPlate}
               </div>
               <span className={`px-3 py-1 rounded-full text-xs font-extrabold ${
-                v.status === 'Clean' ? 'bg-[#E0F2FE] text-[#0284C7] border border-[#0284C7]/30' : 'bg-[#FFEBEE] text-[#E53935] border border-[#E53935]/30'
+                !v.isSimulated
+                  ? 'bg-[#DCFCE7] text-[#15803D] border border-[#15803D]/30'
+                  : v.status === 'Clean'
+                  ? 'bg-[#E0F2FE] text-[#0284C7] border border-[#0284C7]/30'
+                  : 'bg-[#FFEBEE] text-[#E53935] border border-[#E53935]/30'
               }`}>
-                {v.status}
+                {!v.isSimulated ? 'VIDEO ANPR' : v.status}
               </span>
             </div>
+
+            {v.plateCropDataUrl && (
+              <div className="flex items-center gap-2 p-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                <img
+                  src={v.plateCropDataUrl}
+                  alt={v.numberPlate}
+                  className="h-10 max-w-[140px] object-contain rounded border border-[#CBD5E1] bg-slate-900"
+                />
+                <span className="text-[10px] font-mono text-[#64748B] font-semibold">
+                  Real Video Crop
+                </span>
+              </div>
+            )}
 
             {/* Vehicle Details */}
             <div className="space-y-1">

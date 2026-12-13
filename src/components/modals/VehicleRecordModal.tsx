@@ -62,7 +62,7 @@ export const VehicleRecordModal: React.FC = () => {
 
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-1 rounded-xl bg-[#FFF1F2] border border-[#FECDD3] text-[#E11D48] text-[10px] font-mono font-extrabold tracking-wider">
-              VERIFIED RECORD
+              {selectedVehicle.isSimulated ? 'DEMO RECORD' : 'REAL ANPR CAPTURE'}
             </span>
             <button
               onClick={() => setSelectedVehicle(null)}
@@ -74,13 +74,24 @@ export const VehicleRecordModal: React.FC = () => {
         </div>
 
         {/* License Plate Banner */}
-        <div className="bg-[#F8FAFC] border border-[#E2E8F0] p-4 rounded-2xl flex items-center justify-between shadow-xs">
+        <div className="bg-[#F8FAFC] border border-[#E2E8F0] p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4 shadow-xs">
           <div>
             <div className="text-[10px] font-mono text-[#64748B] uppercase font-bold">Registered License Plate</div>
             <div className="inline-block bg-[#FACC15] text-[#0F172A] border-2 border-[#0F172A] rounded-xl px-4 py-1.5 font-mono font-black text-xl tracking-widest mt-1 shadow-xs">
               {selectedVehicle.numberPlate}
             </div>
           </div>
+
+          {selectedVehicle.plateCropDataUrl && (
+            <div className="flex flex-col items-center gap-1">
+              <img
+                src={selectedVehicle.plateCropDataUrl}
+                alt={`Captured crop ${selectedVehicle.numberPlate}`}
+                className="h-12 max-w-[180px] object-contain rounded-lg border border-[#CBD5E1] bg-slate-900"
+              />
+              <span className="text-[10px] font-mono text-[#64748B]">Video Frame Crop</span>
+            </div>
+          )}
 
           <div className="text-right font-mono">
             <div className="text-[10px] text-[#64748B] font-bold">STATUS</div>

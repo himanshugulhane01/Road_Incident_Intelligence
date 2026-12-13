@@ -3,28 +3,28 @@
 
 @layer base {
   :root {
-    /* === DESIGN TOKENS WITH ENHANCED CONTRAST === */
-    --canvas-bone: #F1F0EA;
-    --canvas-bone-dim: #E5E3DC;
+    /* === DESIGN TOKENS === */
+    --canvas-bone: #F4F5F7;
+    --canvas-bone-dim: #E8EAEF;
     --canvas-bone-card: #FFFFFF;
-    
+
     --canvas-dark: #0F172A;
     --canvas-dark-card: #1E293B;
     --canvas-dark-elevated: #334155;
-    
+
     --text-dark: #0F172A;
-    --text-muted: #334155;
+    --text-muted: #475569;
     --text-light: #F8FAFC;
     --text-light-muted: #CBD5E1;
-    
-    --border-light: #CBD5E1;
+
+    --border-light: #E2E8F0;
     --border-dark: #334155;
-    
-    /* High Contrast Accents */
+
+    /* Refined Tactical Accents */
     --accent-orange: #EA580C;
     --accent-orange-dark: #C2410C;
-    --accent-orange-glow: rgba(234, 88, 12, 0.25);
-    
+    --accent-orange-glow: rgba(234, 88, 12, 0.18);
+
     --accent-charcoal: #0F172A;
     --accent-charcoal-hover: #020617;
   }
@@ -64,41 +64,57 @@
 
 /* ===== CANVAS OVERLAYS ===== */
 .bg-grain-light {
-  background-color: #F1F0EA;
-  background-image: 
-    radial-gradient(rgba(0, 0, 0, 0.02) 1px, transparent 0);
-  background-size: 24px 24px;
+  background-color: #F4F5F7;
 }
 
 .bg-grain-dark {
   background-color: #0F172A;
   color: #F8FAFC;
-  background-image: 
-    radial-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 0);
-  background-size: 24px 24px;
 }
 
-/* ===== TECHNICAL BLUEPRINT GRID OVERLAY ===== */
+/* ===== SUBTLE ARCHITECTURAL GRID ===== */
 .bg-grid-lines-light {
-  background-size: 100px 100px;
-  background-image: 
-    linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+  background-size: 64px 64px;
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.025) 1px, transparent 1px);
 }
 
 .bg-grid-lines-dark {
-  background-size: 100px 100px;
-  background-image: 
+  background-size: 64px 64px;
+  background-image:
     linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
 }
 
 .grid-bg {
-  background-color: #F1F0EA;
-  background-size: 80px 80px;
-  background-image: 
-    linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+  background-color: #F4F5F7;
+  background-size: 64px 64px;
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.025) 1px, transparent 1px);
+}
+
+/* ===== 3D DEPTH & FLOATING ANIMATIONS ===== */
+.perspective-stage {
+  perspective: 1400px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+@keyframes float3dSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 28px);
+  }
+  50% {
+    transform: translate3d(0, -6px, 38px);
+  }
+}
+
+.animate-float-3d {
+  animation: float3dSlow 5s ease-in-out infinite;
 }
 
 /* ===== BUTTON STYLES ===== */

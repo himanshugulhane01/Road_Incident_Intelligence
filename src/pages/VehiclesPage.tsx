@@ -18,35 +18,25 @@ export const VehiclesPage: React.FC = () => {
   return (
     <div className="space-y-6 select-none">
       {/* Header Banner */}
-      <div
-        className="glass-panel rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4"
-        style={{
-          background: 'linear-gradient(135deg, #FFFFFF 0%, #FFF5F0 100%)',
-          border: '1px solid rgba(255, 87, 34, 0.15)',
-          boxShadow: '0 12px 36px -4px rgba(255, 87, 34, 0.12)',
-        }}
-      >
-        <div className="flex items-center gap-4">
-          <div
-            className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-md"
-            style={{ background: 'linear-gradient(135deg, #FF7043, #FF5722)' }}
-          >
-            <Car className="w-6 h-6 text-white" />
+      <div className="bg-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 border border-[#E2E8F0] shadow-xs">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-[#0F172A] text-[#EA580C] shrink-0">
+            <Car className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-lg font-extrabold flex items-center gap-2.5 text-[#1C1917]">
+            <h1 className="text-lg font-bold flex items-center gap-2.5 text-[#0F172A]">
               <span>Vehicle Trajectory Tracking & Fleet Telemetry</span>
               <span className="badge-ok font-bold">MULTI-OBJECT TRACKING</span>
             </h1>
-            <p className="text-xs mt-1 font-semibold text-[#78716C]">
-              Kalman multi-object tracker · Continuous trajectory logging across CCTV camera clusters
+            <p className="text-xs mt-0.5 font-medium text-[#64748B]">
+              Multi-object tracker · Continuous trajectory logging across CCTV camera clusters
             </p>
           </div>
         </div>
         <div className="flex items-center gap-3">
           <button
             onClick={() => exportDataAsCSV(vehicles as unknown as Record<string, unknown>[], 'RoadGuard_Vehicles')}
-            className="btn-primary flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-extrabold shadow-md"
+            className="h-9 btn-primary flex items-center gap-2 px-4 py-0 rounded-xl text-xs font-bold"
           >
             <Download className="w-4 h-4 text-white" /> <span>Export CSV</span>
           </button>
@@ -54,15 +44,20 @@ export const VehiclesPage: React.FC = () => {
       </div>
 
       {/* Search Input */}
-      <div className="bg-white rounded-3xl p-5 shadow-lg border border-black/5 flex items-center gap-3 max-w-md">
-        <Search className="w-4 h-4 text-[#FF5722]" />
-        <input
-          type="text"
-          placeholder="Search by tracking ID, plate, or vehicle model..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="input-field text-xs font-semibold"
-        />
+      <div className="bg-white rounded-2xl p-4 shadow-xs border border-[#E2E8F0] flex items-center justify-between gap-4">
+        <div className="relative flex-1 max-w-md">
+          <Search className="w-4 h-4 absolute left-3.5 top-3 text-[#EA580C]" />
+          <input
+            type="text"
+            placeholder="Search by tracking ID, plate, or vehicle model..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="input-field pl-10 h-10 text-xs font-semibold"
+          />
+        </div>
+        <span className="text-xs font-mono-tech font-bold text-[#64748B]">
+          Showing <strong className="text-[#EA580C]">{filteredVehicles.length}</strong> of {vehicles.length}
+        </span>
       </div>
 
       {/* Vehicles Table */}

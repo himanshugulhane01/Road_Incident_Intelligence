@@ -60,27 +60,17 @@ export const IncidentsPage: React.FC = () => {
   return (
     <div className="space-y-6 select-none">
       {/* Header Banner */}
-      <div
-        className="glass-panel rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4"
-        style={{
-          background: 'linear-gradient(135deg, #FFFFFF 0%, #FFF5F0 100%)',
-          border: '1px solid rgba(255, 87, 34, 0.15)',
-          boxShadow: '0 12px 36px -4px rgba(255, 87, 34, 0.12)',
-        }}
-      >
-        <div className="flex items-center gap-4">
-          <div
-            className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-md"
-            style={{ background: 'linear-gradient(135deg, #FF7043, #FF5722)' }}
-          >
-            <AlertTriangle className="w-6 h-6 text-white" />
+      <div className="bg-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 border border-[#E2E8F0] shadow-xs">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-[#0F172A] text-[#EA580C] shrink-0">
+            <AlertTriangle className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-lg font-extrabold flex items-center gap-2.5 text-[#1C1917]">
+            <h1 className="text-lg font-bold flex items-center gap-2.5 text-[#0F172A]">
               <span>Traffic Incidents & Violations Registry</span>
               <span className="badge-critical font-bold">{incidents.length} TOTAL LOGGED</span>
             </h1>
-            <p className="text-xs mt-1 font-semibold text-[#78716C]">
+            <p className="text-xs mt-0.5 font-medium text-[#64748B]">
               Audit log of verified and pending road safety infractions across connected CCTV nodes
             </p>
           </div>
@@ -89,7 +79,7 @@ export const IncidentsPage: React.FC = () => {
         <div className="flex items-center gap-3">
           <button
             onClick={handleExportCSV}
-            className="btn-primary flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-extrabold shadow-md"
+            className="h-9 btn-primary flex items-center gap-2 px-4 py-0 rounded-xl text-xs font-bold"
           >
             <Download className="w-4 h-4 text-white" />
             <span>Export CSV</span>
@@ -98,28 +88,29 @@ export const IncidentsPage: React.FC = () => {
       </div>
 
       {/* Filter Control Bar */}
-      <div className="bg-white rounded-3xl p-5 shadow-lg border border-black/5 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3 flex-1 max-w-md">
+      <div className="bg-white rounded-2xl p-4 shadow-xs border border-[#E2E8F0] flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3 flex-1 min-w-[240px] max-w-md">
           <div className="relative w-full">
-            <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-[#FF5722]" />
+            <Search className="w-4 h-4 absolute left-3.5 top-3 text-[#EA580C]" />
             <input
               type="text"
               placeholder="Search incident ID, title, plate, or camera node..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="input-field pl-10 text-xs font-semibold"
+              className="input-field pl-10 h-10 text-xs font-semibold"
             />
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
-            <Filter className="w-3.5 h-3.5 text-[#FF5722]" />
-            <span className="text-xs font-extrabold text-[#78716C]">Severity:</span>
+            <Filter className="w-3.5 h-3.5 text-[#EA580C]" />
+            <span className="text-xs font-bold text-[#475569] whitespace-nowrap">Severity:</span>
             <select
               value={severityFilter}
               onChange={(e) => setSeverityFilter(e.target.value as Severity | 'ALL')}
-              className="input-field text-xs font-bold"
+              className="input-field h-10 py-0 text-xs font-bold"
+              style={{ width: 'auto' }}
             >
               <option value="ALL">All Severities</option>
               <option value="CRITICAL">Critical</option>
@@ -130,11 +121,12 @@ export const IncidentsPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-extrabold text-[#78716C]">Status:</span>
+            <span className="text-xs font-bold text-[#475569] whitespace-nowrap">Status:</span>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as IncidentStatus | 'ALL')}
-              className="input-field text-xs font-bold"
+              className="input-field h-10 py-0 text-xs font-bold"
+              style={{ width: 'auto' }}
             >
               <option value="ALL">All Statuses</option>
               <option value="NEW">New</option>

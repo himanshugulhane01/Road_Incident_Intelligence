@@ -195,7 +195,7 @@ export const GlobalSearchModal: React.FC = () => {
                 <Search className="w-6 h-6" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-[#0F172A]">RoadGuard AI Universal Search</h4>
+                <h4 className="text-sm font-bold text-[#0F172A]">RoadGuard Universal Search</h4>
                 <p className="text-xs text-[#64748B] mt-1">
                   Type a license plate (e.g. <strong className="text-[#EA580C]">MH27AB1234</strong>), incident title, camera, or feature page.
                 </p>
@@ -388,7 +388,7 @@ export const GlobalSearchModal: React.FC = () => {
         {/* Footer */}
         <div className="px-4 py-3 bg-[#F8FAFC] border-t border-[#CBD5E1] flex items-center justify-between text-xs text-[#64748B] font-semibold">
           <span>Press <kbd className="px-1.5 py-0.5 rounded bg-[#0F172A] text-white text-[10px] font-mono-tech">ESC</kbd> or click <strong>Back</strong> to exit</span>
-          <span className="font-mono-tech font-bold text-[#0F172A]">RoadGuard AI Indexer</span>
+          <span className="font-mono-tech font-bold text-[#0F172A]">RoadGuard Indexer</span>
         </div>
       </div>
     </div>

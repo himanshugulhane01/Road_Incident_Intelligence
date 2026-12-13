@@ -33,38 +33,28 @@ export const AlertsPage: React.FC = () => {
   return (
     <div className="space-y-6 select-none">
       {/* Header Banner */}
-      <div
-        className="glass-panel rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4"
-        style={{
-          background: 'linear-gradient(135deg, #FFFFFF 0%, #FFF5F0 100%)',
-          border: '1px solid rgba(255, 87, 34, 0.15)',
-          boxShadow: '0 12px 36px -4px rgba(255, 87, 34, 0.12)',
-        }}
-      >
-        <div className="flex items-center gap-4">
-          <div
-            className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-md"
-            style={{ background: 'linear-gradient(135deg, #FF7043, #FF5722)' }}
-          >
-            <BellRing className="w-6 h-6 text-white" />
+      <div className="bg-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 border border-[#E2E8F0] shadow-xs">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-[#0F172A] text-[#EA580C] shrink-0">
+            <BellRing className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-lg font-extrabold flex items-center gap-2.5 text-[#1C1917]">
+            <h1 className="text-lg font-bold flex flex-wrap items-center gap-2.5 text-[#0F172A]">
               <span>Real-Time Traffic Violation Alerts</span>
               <span className="badge-critical font-bold">{alerts.length} TOTAL</span>
               <span className="badge-warning font-bold">{alerts.filter(a => a.status === 'UNREAD').length} UNREAD</span>
             </h1>
-            <p className="text-xs mt-1 font-semibold text-[#78716C]">
-              High-priority violation alerts broadcasted from the automated AI perception pipeline
+            <p className="text-xs mt-0.5 font-medium text-[#64748B]">
+              High-priority violation alerts broadcasted from the automated traffic detection pipeline
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <button onClick={handleAcknowledgeAll} className="btn-ghost flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-extrabold">
+        <div className="flex items-center gap-2.5">
+          <button onClick={handleAcknowledgeAll} className="h-9 btn-ghost flex items-center gap-2 px-4 py-0 rounded-xl text-xs font-bold">
             <CheckCircle2 className="w-4 h-4 text-[#0284C7]" />
             <span>Acknowledge All</span>
           </button>
-          <button onClick={handleExportCSV} className="btn-primary flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-extrabold shadow-md">
+          <button onClick={handleExportCSV} className="h-9 btn-primary flex items-center gap-2 px-4 py-0 rounded-xl text-xs font-bold">
             <Download className="w-4 h-4" />
             <span>Export CSV</span>
           </button>

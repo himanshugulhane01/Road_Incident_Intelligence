@@ -29,6 +29,12 @@ import {
   INITIAL_ALERTS,
 } from '../repositories';
 import { DEMO_SCENARIO_EVENTS, globalDetectionEngine } from '../detection';
+import {
+  preloadAnprModels,
+  ScanProgress,
+  scanSingleVideoFrame,
+  scanUploadedVideoUrl,
+} from '../detection/realAnprEngine';
 import { playAlertTone } from '../utils/helpers';
 
 interface AppContextType {
@@ -54,6 +60,7 @@ interface AppContextType {
   videoCurrentTime: number;
   setVideoCurrentTime: React.Dispatch<React.SetStateAction<number>>;
   seekVideo: (time: number) => void;
+  seekSignal: { time: number; seq: number } | null;
   isVideoPlaying: boolean;
   setIsVideoPlaying: React.Dispatch<React.SetStateAction<boolean>>;
   videoDuration: number;
@@ -77,11 +84,16 @@ interface AppContextType {
   toggleFilter: (filter: DetectionType) => void;
   clearFilters: () => void;
   setFilterExclusive: (filter: DetectionType) => void;
+  scanProgress: ScanProgress;
+  uploadedDetections: DetectionEvent[];
+  analyzeCurrentFrame: (videoEl: HTMLVideoElement) => Promise<DetectionEvent[]>;
+  rescanUploadedVideo: () => void;
 
   // Live Streams & Events
   activeDetections: DetectionEvent[];
   detectionHistory: DetectionEvent[];
   latestOcrDetection: DetectionEvent | null;
+  setLatestOcrDetection: React.Dispatch<React.SetStateAction<DetectionEvent | null>>;
   filteredTimelineEvents: DetectionEvent[];
 
   // Incidents, Alerts & Data
@@ -218,6 +230,13 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   // Navigation
   const [currentRoute, setCurrentRoute] = useState<string>('landing');
 
+  // Preload ANPR detection & OCR models silently in background once user enters command center
+  useEffect(() => {
+    if (currentRoute !== 'landing') {
+      preloadAnprModels().catch(() => {});
+    }
+  }, [currentRoute]);
+
   // Video State
   const [videoCurrentTime, setVideoCurrentTime] = useState<number>(0);
   const [isVideoPlaying, setIsVideoPlaying] = useState<boolean>(false);
@@ -250,7 +269,20 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   // Processed timestamps tracked to prevent duplicate alert spam during playback
   const processedEventIds = useRef<Set<string>>(new Set());
-  const seekTargetRef = useRef<number | null>(null);
+  const [seekSignal, setSeekSignal] = useState<{ time: number; seq: number } | null>(null);
+  const scanAbortRef = useRef<AbortController | null>(null);
+  const previousBlobUrlRef = useRef<string | null>(null);
+
+  // Real ANPR Uploaded Video Detections & Progress
+  const [uploadedDetections, setUploadedDetections] = useState<DetectionEvent[]>([]);
+  const [scanProgress, setScanProgress] = useState<ScanProgress>({
+    status: 'IDLE',
+    processedFrames: 0,
+    totalFrames: 0,
+    platesFound: 0,
+    vehiclesFound: 0,
+    message: 'Ready for video upload or live frame scan',
+  });
 
   // Active detections matching current video timestamp
   const [activeDetections, setActiveDetections] = useState<DetectionEvent[]>([]);
@@ -284,24 +316,210 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     setActiveFilters(['ALL']);
   }, []);
 
-  // Video Upload
-  const setUploadedVideo = useCallback((file: File) => {
-    const url = URL.createObjectURL(file);
-    setUploadedVideoUrl(url);
-    setVideoSourceType('UPLOADED');
-    setActiveVideoName(file.name);
-    setVideoCurrentTime(0);
-    processedEventIds.current.clear();
-    setIsVideoPlaying(true);
-    setIsAnalysisActive(true);
+  const mapVehicleType = (raw?: string): VehicleRecord['vehicleType'] => {
+    const val = (raw || '').toLowerCase();
+    if (val.includes('motor') || val.includes('bike')) return 'Motorcycle';
+    if (val.includes('suv')) return 'SUV';
+    if (val.includes('truck')) return 'Truck';
+    if (val.includes('bus')) return 'Bus';
+    if (val.includes('auto')) return 'Auto-Rickshaw';
+    return 'Sedan';
+  };
+
+  const ingestRealDetectionBatch = useCallback((batch: DetectionEvent[]) => {
+    if (!batch || batch.length === 0) return;
+
+    const plateEvents = batch.filter((e) => e.type === 'NUMBER_PLATE' && e.numberPlate);
+    const trackConsensus = new Map<string, DetectionEvent>();
+    for (const pe of plateEvents) {
+      if (pe.trackingId) {
+        trackConsensus.set(pe.trackingId, pe);
+      }
+    }
+
+    setUploadedDetections((prev) => {
+      const updatedPrev =
+        trackConsensus.size === 0
+          ? prev
+          : prev.map((evt) => {
+              if (!evt.trackingId) return evt;
+              const consensus = trackConsensus.get(evt.trackingId);
+              if (!consensus || !consensus.numberPlate) return evt;
+              if (evt.type === 'NUMBER_PLATE') {
+                return {
+                  ...evt,
+                  numberPlate: consensus.numberPlate,
+                  label: `NUMBER_PLATE: ${consensus.numberPlate}`,
+                  confidence: Math.max(evt.confidence, consensus.confidence),
+                  ocrConfidence: Math.max(evt.ocrConfidence || 0, consensus.ocrConfidence || 0),
+                  plateCropDataUrl: consensus.plateCropDataUrl || evt.plateCropDataUrl,
+                };
+              }
+              return { ...evt, numberPlate: consensus.numberPlate };
+            });
+      return [...updatedPrev, ...batch];
+    });
+    setDetectionHistory((prev) => [...batch, ...prev]);
+
+    if (plateEvents.length > 0) {
+      const bestPlateEvt = plateEvents.reduce((best, cur) =>
+        (cur.ocrConfidence || cur.confidence) > (best.ocrConfidence || best.confidence) ? cur : best
+      );
+      setLatestOcrDetection(bestPlateEvt);
+
+      const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 19);
+      setVehicles((prev) => {
+        const updated = [...prev];
+        for (const pe of plateEvents) {
+          const plate = pe.numberPlate!;
+          const byPlateIdx = updated.findIndex((v) => v.numberPlate === plate);
+          const byTrackIdx = updated.findIndex(
+            (v) => !v.isSimulated && pe.trackingId && v.trackingId === pe.trackingId
+          );
+
+          if (byPlateIdx >= 0) {
+            const existing = updated[byPlateIdx];
+            updated[byPlateIdx] = {
+              ...existing,
+              lastSeen: nowStr,
+              totalDetections: existing.totalDetections + 1,
+              plateCropDataUrl: pe.plateCropDataUrl || existing.plateCropDataUrl,
+            };
+            // Remove stale intermediate track entry if another row existed for this track
+            if (byTrackIdx >= 0 && byTrackIdx !== byPlateIdx) {
+              updated.splice(byTrackIdx, 1);
+            }
+          } else if (byTrackIdx >= 0) {
+            const existing = updated[byTrackIdx];
+            updated[byTrackIdx] = {
+              ...existing,
+              numberPlate: plate,
+              lastSeen: nowStr,
+              totalDetections: existing.totalDetections + 1,
+              plateCropDataUrl: pe.plateCropDataUrl || existing.plateCropDataUrl,
+            };
+          } else {
+            const newVehicle: VehicleRecord = {
+              vehicleId: pe.vehicleId || `VH-ANPR-${Math.floor(1000 + Math.random() * 9000)}`,
+              numberPlate: plate,
+              vehicleType: mapVehicleType(pe.vehicleType),
+              makeModel: `${pe.vehicleType || 'Vehicle'} (Detected Video Feed)`,
+              color: 'Detected via ANPR',
+              firstDetected: nowStr,
+              lastSeen: nowStr,
+              totalDetections: 1,
+              associatedIncidents: 0,
+              status: 'Clean',
+              trackingId: pe.trackingId || `TRK-${Math.floor(10000 + Math.random() * 89999)}`,
+              recentSpeed: 0,
+              isSimulated: false,
+              plateCropDataUrl: pe.plateCropDataUrl,
+            };
+            updated.unshift(newVehicle);
+          }
+        }
+        return updated;
+      });
+    }
   }, []);
 
+  const startVideoScan = useCallback(
+    (videoUrl: string, cameraId: string, videoLabel: string) => {
+      if (scanAbortRef.current) {
+        scanAbortRef.current.abort();
+      }
+      const controller = new AbortController();
+      scanAbortRef.current = controller;
+
+      scanUploadedVideoUrl(
+        videoUrl,
+        cameraId,
+        videoLabel,
+        {
+          onProgress: (prog) => {
+            if (!controller.signal.aborted) {
+              setScanProgress(prog);
+            }
+          },
+          onBatchEvents: (batch) => {
+            if (!controller.signal.aborted) {
+              ingestRealDetectionBatch(batch);
+            }
+          },
+        },
+        controller.signal
+      );
+    },
+    [ingestRealDetectionBatch]
+  );
+
+  // Video Upload
+  const setUploadedVideo = useCallback(
+    (file: File) => {
+      if (previousBlobUrlRef.current) {
+        URL.revokeObjectURL(previousBlobUrlRef.current);
+      }
+      const url = URL.createObjectURL(file);
+      previousBlobUrlRef.current = url;
+
+      setUploadedVideoUrl(url);
+      setVideoSourceType('UPLOADED');
+      setActiveVideoName(file.name);
+      setVideoCurrentTime(0);
+      setSeekSignal((prev) => ({ time: 0, seq: (prev?.seq || 0) + 1 }));
+      processedEventIds.current.clear();
+      setUploadedDetections([]);
+      setActiveDetections([]);
+      setLatestOcrDetection(null);
+      setIsVideoPlaying(true);
+      setIsAnalysisActive(true);
+
+      fetch('/api/video/upload', { method: 'POST' }).catch(() => {});
+      startVideoScan(url, activeCameraId, file.name);
+    },
+    [activeCameraId, startVideoScan]
+  );
+
+  const rescanUploadedVideo = useCallback(() => {
+    if (!uploadedVideoUrl) return;
+    setUploadedDetections([]);
+    setLatestOcrDetection(null);
+    setVideoSourceType('UPLOADED');
+    setIsAnalysisActive(true);
+    startVideoScan(uploadedVideoUrl, activeCameraId, activeVideoName);
+  }, [uploadedVideoUrl, activeCameraId, activeVideoName, startVideoScan]);
+
+  const analyzeCurrentFrame = useCallback(
+    async (videoEl: HTMLVideoElement): Promise<DetectionEvent[]> => {
+      const events = await scanSingleVideoFrame(videoEl, activeCameraId, activeVideoName);
+      if (events.length > 0) {
+        ingestRealDetectionBatch(events);
+        setActiveDetections(events);
+      }
+      return events;
+    },
+    [activeCameraId, activeVideoName, ingestRealDetectionBatch]
+  );
+
   const loadSamplePreset = useCallback((presetId: string) => {
+    if (scanAbortRef.current) {
+      scanAbortRef.current.abort();
+      scanAbortRef.current = null;
+    }
     const cam = INITIAL_CAMERAS.find((c) => c.id === presetId) || INITIAL_CAMERAS[0];
     setActiveCameraId(cam.id);
     setUploadedVideoUrl('/VP/Video Project rii.mp4');
     setVideoSourceType('PRESET_CAMERA');
     setActiveVideoName(`${cam.id}: ${cam.name}`);
+    setUploadedDetections([]);
+    setScanProgress({
+      status: 'IDLE',
+      processedFrames: 0,
+      totalFrames: 0,
+      platesFound: 0,
+      vehiclesFound: 0,
+      message: 'Preset camera simulation active',
+    });
 
     // Set distinct initial camera video timestamp offsets for CAM-01, CAM-02, CAM-03, CAM-04
     const offsets: Record<string, number> = {
@@ -312,8 +530,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     };
     const targetOffset = offsets[cam.id] !== undefined ? offsets[cam.id] : 0;
     setVideoCurrentTime(targetOffset);
-    seekTargetRef.current = targetOffset;
+    setSeekSignal((prev) => ({ time: targetOffset, seq: (prev?.seq || 0) + 1 }));
     processedEventIds.current.clear();
+    setLatestOcrDetection(DEMO_SCENARIO_EVENTS.find((e) => e.type === 'NUMBER_PLATE') || null);
     setIsVideoPlaying(true);
     setIsAnalysisActive(true);
   }, []);
@@ -336,6 +555,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const restartAnalysis = useCallback(() => {
     setVideoCurrentTime(0);
+    setSeekSignal((prev) => ({ time: 0, seq: (prev?.seq || 0) + 1 }));
     processedEventIds.current.clear();
     setIsAnalysisActive(true);
     setIsVideoPlaying(true);
@@ -343,29 +563,64 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const seekVideo = useCallback((time: number) => {
     setVideoCurrentTime(time);
-    seekTargetRef.current = time;
+    setSeekSignal((prev) => ({ time, seq: (prev?.seq || 0) + 1 }));
   }, []);
 
-  // Triggered dynamically as playback advances — shows bounding boxes only (no auto alerts)
+  // Triggered dynamically as playback advances — shows bounding boxes for real uploaded scans or demo presets
   useEffect(() => {
     if (!isAnalysisActive) {
       setActiveDetections([]);
       return;
     }
 
-    // Get visible bounding boxes from Detection Engine
-    const currentEvents = globalDetectionEngine.getEventsForTimestamp(
+    if (videoSourceType === 'UPLOADED') {
+      const visible = uploadedDetections.filter((evt) => {
+        const inWindow = videoCurrentTime >= evt.timestamp - 0.35 && videoCurrentTime <= evt.timestamp + 1.15;
+        if (!inWindow) return false;
+        if (evt.confidence < settings.confidenceThreshold && evt.type !== 'NUMBER_PLATE') return false;
+        if (!activeFilters.includes('ALL') && activeFilters.length > 0 && !activeFilters.includes(evt.type)) {
+          return false;
+        }
+        return true;
+      });
+      setActiveDetections(visible);
+
+      const plateEvent = visible.find((e) => e.type === 'NUMBER_PLATE');
+      if (plateEvent) {
+        setLatestOcrDetection(plateEvent);
+      }
+      return;
+    }
+
+    // Preset camera simulation mode (also overlays any live scanned detections if user clicked Scan Frame)
+    const demoEvents = globalDetectionEngine.getEventsForTimestamp(
       videoCurrentTime,
       activeFilters.includes('ALL') ? undefined : activeFilters
     );
-    setActiveDetections(currentEvents);
+    const extraLive = uploadedDetections.filter((evt) => {
+      const inWindow = Math.abs(videoCurrentTime - evt.timestamp) <= 1.2;
+      if (!inWindow) return false;
+      if (!activeFilters.includes('ALL') && activeFilters.length > 0 && !activeFilters.includes(evt.type)) {
+        return false;
+      }
+      return true;
+    });
 
-    // Update OCR view if a plate event is active
-    const plateEvent = currentEvents.find((e) => e.type === 'NUMBER_PLATE');
+    const combined = extraLive.length > 0 ? extraLive : demoEvents;
+    setActiveDetections(combined);
+
+    const plateEvent = combined.find((e) => e.type === 'NUMBER_PLATE');
     if (plateEvent) {
       setLatestOcrDetection(plateEvent);
     }
-  }, [videoCurrentTime, isAnalysisActive, activeFilters]);
+  }, [
+    videoCurrentTime,
+    isAnalysisActive,
+    activeFilters,
+    videoSourceType,
+    uploadedDetections,
+    settings.confidenceThreshold,
+  ]);
 
   // Alert Actions
   const acknowledgeAlert = useCallback((id: string) => {
@@ -462,30 +717,35 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     setCurrentRoute('live-monitoring');
   }, []);
 
-  // Filtered timeline events
-  const filteredTimelineEvents = DEMO_SCENARIO_EVENTS.filter((evt) => {
+  // Filtered timeline events (real detections when uploaded video is active, else demo scenario)
+  const timelineSource = videoSourceType === 'UPLOADED' ? uploadedDetections : DEMO_SCENARIO_EVENTS;
+  const filteredTimelineEvents = timelineSource.filter((evt) => {
     if (activeFilters.includes('ALL') || activeFilters.length === 0) return true;
     return activeFilters.includes(evt.type);
   });
 
   const unreadAlertCount = alerts.filter((a) => a.status === 'UNREAD').length;
 
+  const detectedRealPlatesCount = vehicles.filter((v) => !v.isSimulated).length;
+
   // Calculated Dynamic Statistics
   const stats: SystemStats = {
     totalDetections: detectionHistory.length,
     activeIncidents: incidents.filter((i) => i.status === 'NEW' || i.status === 'REVIEWING').length,
-    numberPlatesDetected: incidents.filter((i) => i.numberPlate).length,
+    numberPlatesDetected: detectedRealPlatesCount + incidents.filter((i) => i.numberPlate).length,
     alertsGenerated: alerts.length,
     vehiclesTracked: vehicles.length,
     highPriorityIncidents: incidents.filter((i) => i.severity === 'HIGH' || i.severity === 'CRITICAL').length,
     camerasOnline: cameras.filter((c) => c.status === 'ONLINE').length,
     totalCameras: cameras.length,
-    averageConfidence: incidents.length > 0
-      ? Math.round(incidents.reduce((sum, i) => sum + i.confidence, 0) / incidents.length * 10) / 10
+    averageConfidence: uploadedDetections.length > 0
+      ? Math.round((uploadedDetections.reduce((sum, e) => sum + e.confidence, 0) / uploadedDetections.length) * 10) / 10
+      : incidents.length > 0
+      ? Math.round((incidents.reduce((sum, i) => sum + i.confidence, 0) / incidents.length) * 10) / 10
       : 0,
     systemStatus: 'ONLINE',
     aiEngineStatus: isAnalysisActive ? 'ACTIVE' : 'STANDBY',
-    detectionEngineMode: 'MANUAL REPORTING',
+    detectionEngineMode: videoSourceType === 'UPLOADED' ? 'REAL ANPR + CV' : 'SIMULATION MODE',
   };
 
   return (
@@ -508,6 +768,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         videoCurrentTime,
         setVideoCurrentTime,
         seekVideo,
+        seekSignal,
         isVideoPlaying,
         setIsVideoPlaying,
         videoDuration,
@@ -529,9 +790,14 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         toggleFilter,
         clearFilters,
         setFilterExclusive,
+        scanProgress,
+        uploadedDetections,
+        analyzeCurrentFrame,
+        rescanUploadedVideo,
         activeDetections,
         detectionHistory,
         latestOcrDetection,
+        setLatestOcrDetection,
         filteredTimelineEvents,
         incidents,
         alerts,

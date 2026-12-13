@@ -25,6 +25,8 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { GradientWaves } from '../components/ui/GradientWaves';
+import { ThreeDTiltCard } from '../components/ui/ThreeDTiltCard';
+import { ThreeDNeuralRadar } from '../components/ui/ThreeDNeuralRadar';
 
 export const LandingPage: React.FC = () => {
   const {
@@ -211,50 +213,47 @@ export const LandingPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#B3B3B3] text-[#1C1917] select-none font-sans overflow-x-hidden">
-      {/* Top Floating Navigation */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-black/5 shadow-xs">
+    <div className="min-h-screen bg-[#F4F5F7] text-[#0F172A] select-none font-sans overflow-x-hidden">
+      {/* Top Navigation */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] shadow-xs">
         <div className="max-w-[1440px] mx-auto px-6 h-20 flex items-center justify-between">
           <div className="flex items-center gap-3 cursor-pointer" onClick={() => setCurrentRoute('landing')}>
-            <div
-              className="w-11 h-11 rounded-2xl flex items-center justify-center shadow-lg"
-              style={{ background: 'linear-gradient(135deg, #FF7043, #FF5722)' }}
-            >
-              <ShieldAlert className="w-6 h-6 text-white" />
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center shadow-xs bg-[#0F172A] text-[#EA580C]">
+              <ShieldAlert className="w-5 h-5" />
             </div>
-            <div>
-              <span className="font-extrabold tracking-tight text-xl text-[#1C1917]" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-                ROADGUARD <span style={{ color: '#FF5722' }}>AI</span>
+            <div className="flex items-center gap-2">
+              <span className="font-extrabold tracking-tight text-xl text-[#0F172A]" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                ROADGUARD
               </span>
-              <span className="ml-2 text-[10px] px-2 py-0.5 rounded-full font-bold bg-[#FFF0E6] text-[#FF5722] border border-[#FF5722]/20">
-                v2.6 PLATFORM
+              <span className="text-[10px] px-2 py-0.5 rounded-md bg-[#FFF7ED] text-[#EA580C] font-mono-tech border border-[#FED7AA] font-bold">
+                ANPR
               </span>
             </div>
           </div>
 
           {/* Section Jump Links */}
-          <div className="hidden lg:flex items-center gap-7 text-xs font-extrabold text-[#57534E]">
-            <a href="#features" className="hover:text-[#FF5722] transition-colors">Features</a>
-            <a href="#neural-ocr" className="hover:text-[#FF5722] transition-colors">Neural OCR</a>
-            <a href="#agency-control" className="hover:text-[#FF5722] transition-colors">Agency Control</a>
-            <a href="#contact" className="hover:text-[#FF5722] transition-colors">Contact Us</a>
+          <div className="hidden lg:flex items-center gap-7 text-xs font-bold text-[#475569]">
+            <a href="#features" className="hover:text-[#0F172A] transition-colors">Capabilities</a>
+            <a href="#neural-ocr" className="hover:text-[#0F172A] transition-colors">ANPR & 3D Mesh</a>
+            <a href="#agency-control" className="hover:text-[#0F172A] transition-colors">Control Room</a>
+            <a href="#contact" className="hover:text-[#0F172A] transition-colors">Contact</a>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <button
               onClick={() => handleOpenAuth('login')}
-              className="btn-ghost flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl text-xs font-extrabold cursor-pointer"
+              className="btn-ghost flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer"
             >
               <LogIn className="w-3.5 h-3.5" />
-              <span>LOG IN</span>
+              <span>Sign In</span>
             </button>
 
             <button
               onClick={() => handleOpenAuth('signup')}
-              className="btn-ghost flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl text-xs font-extrabold bg-[#1C1917]/5 hover:bg-[#FF5722] hover:text-white border border-black/10 transition-all cursor-pointer"
+              className="btn-primary flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer"
             >
               <UserPlus className="w-3.5 h-3.5" />
-              <span>CREATE ACCOUNT</span>
+              <span>Create Account</span>
             </button>
           </div>
         </div>
@@ -290,129 +289,131 @@ export const LandingPage: React.FC = () => {
 
         <div className="max-w-[1440px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
           {/* Left Hero Content */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#FFF0E6] border border-[#FF5722]/30 text-[#FF5722] text-xs font-extrabold shadow-xs">
-              <Zap className="w-4 h-4 fill-[#FF5722]" />
-              <span>NEXT-GEN AI TRAFFIC PERCEPTION & ENFORCEMENT</span>
+          <div className="lg:col-span-6 space-y-6">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#E2E8F0] text-[#0F172A] text-xs font-semibold shadow-xs">
+              <span className="w-2 h-2 rounded-full bg-[#EA580C]" />
+              <span>URBAN TRAFFIC PERCEPTION & ANPR ENFORCEMENT</span>
             </div>
 
-            <h1 className="text-4xl md:text-6xl font-black text-[#1C1917] leading-[1.1] tracking-tight">
-              AI-Powered <span className="bg-gradient-to-r from-[#FF7043] to-[#FF5722] bg-clip-text text-transparent">Road Incident Intelligence</span>
+            <h1 className="text-4xl md:text-5xl xl:text-6xl font-extrabold text-[#0F172A] leading-[1.08] tracking-tight">
+              Automated{' '}
+              <span className="text-[#EA580C]">Road Incident</span>{' '}
+              Intelligence
             </h1>
 
-            <p className="text-base md:text-lg text-[#57534E] font-medium leading-relaxed max-w-2xl">
-              Automated computer vision pipeline detecting helmet violations, triple riding, overspeeding, red-light runs, and OCR plate extraction in real-time across urban CCTV camera networks.
+            <p className="text-base text-[#475569] font-medium leading-relaxed max-w-xl">
+              Upload any traffic video or monitor urban camera streams for automatic vehicle tracking, license plate recognition (ANPR), and violation forensics.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            <div className="flex flex-wrap items-center gap-3.5 pt-1">
               <button
                 onClick={() => {
                   runDemoScenario();
                   setCurrentRoute('dashboard');
                 }}
-                className="btn-primary px-8 py-4 rounded-2xl text-sm font-extrabold flex items-center gap-3 shadow-xl hover:scale-105"
+                className="btn-primary px-6 py-3.5 rounded-xl text-sm font-bold flex items-center gap-2.5 shadow-md"
               >
-                <Play className="w-5 h-5 fill-white" />
-                <span>EXPLORE COMMAND CENTER</span>
+                <Play className="w-4 h-4 fill-white" />
+                <span>Open Command Center</span>
               </button>
 
               <button
                 onClick={() => setCurrentRoute('live-monitoring')}
-                className="btn-ghost px-7 py-4 rounded-2xl text-sm font-extrabold flex items-center gap-2"
+                className="btn-ghost px-6 py-3.5 rounded-xl text-sm font-bold flex items-center gap-2"
               >
-                <Activity className="w-4 h-4 text-[#FF5722]" />
-                <span>LIVE PERCEPTION MONITOR</span>
+                <Activity className="w-4 h-4 text-[#EA580C]" />
+                <span>Live Monitor</span>
               </button>
             </div>
 
             {/* Micro Badges */}
-            <div className="flex flex-wrap items-center gap-6 pt-2 text-xs font-extrabold text-[#78716C]">
+            <div className="flex flex-wrap items-center gap-5 pt-2 text-xs font-semibold text-[#475569]">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#0284C7]" />
-                <span>YOLO-v11 Neural Engine</span>
+                <span>Real-Time Video ANPR</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#0284C7]" />
-                <span>98.4% OCR License Accuracy</span>
+                <span>98.4% Plate Recognition</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#0284C7]" />
-                <span>&lt;45ms Latency</span>
+                <span>&lt;45ms Frame Latency</span>
               </div>
             </div>
           </div>
 
-          {/* Right Column: Dynamic Traffic Video & AI Preview */}
-          <div className="lg:col-span-5 relative">
-            <div className="relative z-10 bg-white rounded-3xl p-5 shadow-2xl border border-white/90 space-y-4">
-              {/* Header & Source Switcher */}
-              <div className="flex items-center justify-between pb-3 border-b border-[#E6E3DD]">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-3 h-3 rounded-full bg-[#0284C7] animate-pulse" />
-                  <span className="text-xs font-extrabold uppercase text-[#1C1917]" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-                    Live CCTV Perception Feed (CAM-02)
-                  </span>
-                </div>
-                <span className="badge-ok font-bold">LIVE HD VIDEO</span>
-              </div>
-
-              {/* Real Traffic Video Container */}
-              <div className="relative h-64 rounded-2xl overflow-hidden shadow-inner border border-slate-700 bg-slate-900 group">
-                <video
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  controls={false}
-                  preload="auto"
-                  className="w-full h-full object-cover"
-                >
-                  <source src="/VP/Video%20Project%20rii.mp4" type="video/mp4" />
-                  <source src="/VP/Video Project rii.mp4" type="video/mp4" />
-                  <source src="https://assets.mixkit.co/videos/preview/mixkit-daytime-traffic-on-a-busy-city-street-40918-large.mp4" type="video/mp4" />
-                </video>
-
-                {/* AI Neural Bounding Box Overlay 1: Overspeed */}
-                <div className="absolute top-12 left-16 border-2 border-[#E53935] bg-[#E53935]/20 p-2.5 rounded-xl backdrop-blur-xs text-white shadow-lg animate-pulse">
-                  <div className="flex items-center gap-1.5 text-[10px] font-bold font-mono bg-[#E53935] px-2 py-0.5 rounded text-white mb-1">
-                    <span>OVERSPEED</span>
-                    <span>84 KM/H</span>
+          {/* Right Column: Interactive 3D Perspective Traffic Stage */}
+          <div className="lg:col-span-6 relative perspective-stage">
+            <ThreeDTiltCard maxTilt={5} className="w-full">
+              <div className="relative z-10 bg-white rounded-2xl p-5 shadow-xl border border-[#E2E8F0] space-y-4 preserve-3d">
+                {/* Header */}
+                <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#10B981] animate-pulse" />
+                    <span className="text-xs font-bold uppercase text-[#0F172A] font-mono-tech">
+                      Live CCTV Feed · CAM-02
+                    </span>
                   </div>
-                  <div className="text-[11px] font-mono font-bold text-white">MH-12-AB-9842</div>
+                  <span className="badge-ok font-bold">HD STREAM</span>
                 </div>
 
-                {/* AI Neural Bounding Box Overlay 2: OCR Plate */}
-                <div className="absolute bottom-12 right-12 border-2 border-[#0284C7] bg-[#0284C7]/20 p-2.5 rounded-xl backdrop-blur-xs text-white shadow-lg">
-                  <div className="flex items-center gap-1.5 text-[10px] font-bold font-mono bg-[#0284C7] px-2 py-0.5 rounded text-white mb-1">
-                    <span>OCR MATCH</span>
-                    <span>99.2%</span>
+                {/* Real Traffic Video Container */}
+                <div className="relative h-64 rounded-xl overflow-hidden shadow-inner border border-[#CBD5E1] bg-slate-900 preserve-3d">
+                  <video
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    controls={false}
+                    preload="auto"
+                    className="w-full h-full object-cover"
+                  >
+                    <source src="/VP/Video%20Project%20rii.mp4" type="video/mp4" />
+                    <source src="/VP/Video Project rii.mp4" type="video/mp4" />
+                  </video>
+
+                  {/* 3D Depth Overlay 1: Overspeed */}
+                  <div className="absolute top-10 left-8 border-2 border-[#E53935] bg-[#0F172A]/80 p-2.5 rounded-xl backdrop-blur-xs text-white shadow-lg animate-float-3d">
+                    <div className="flex items-center gap-1.5 text-[10px] font-bold font-mono bg-[#E53935] px-2 py-0.5 rounded text-white mb-1">
+                      <span>OVERSPEED</span>
+                      <span>84 KM/H</span>
+                    </div>
+                    <div className="text-[11px] font-mono font-bold text-white">MH12AB9842</div>
                   </div>
-                  <div className="text-[11px] font-mono font-bold text-white">KA-01-EQ-4091</div>
+
+                  {/* 3D Depth Overlay 2: OCR Plate */}
+                  <div className="absolute bottom-10 right-8 border-2 border-[#0284C7] bg-[#0F172A]/80 p-2.5 rounded-xl backdrop-blur-xs text-white shadow-lg animate-float-3d" style={{ animationDelay: '1.2s' }}>
+                    <div className="flex items-center gap-1.5 text-[10px] font-bold font-mono bg-[#0284C7] px-2 py-0.5 rounded text-white mb-1">
+                      <span>ANPR MATCH</span>
+                      <span>99.2%</span>
+                    </div>
+                    <div className="text-[11px] font-mono font-bold text-white">KA01EQ4091</div>
+                  </div>
+
+                  <div className="absolute top-3 left-3 bg-[#0F172A]/80 backdrop-blur-md px-3 py-1 rounded-lg border border-white/15 text-white text-[10px] font-mono font-bold flex items-center gap-2">
+                    <Activity className="w-3.5 h-3.5 text-[#EA580C]" />
+                    <span>SPEED SENSOR: ACTIVE</span>
+                  </div>
+
+                  <div className="absolute bottom-3 left-3 bg-[#0F172A]/80 backdrop-blur-md px-3 py-1 rounded-lg border border-white/15 text-white text-[10px] font-mono font-bold">
+                    30 FPS · H.264
+                  </div>
                 </div>
 
-                {/* Top Live Stats Badges */}
-                <div className="absolute top-3 left-3 bg-black/70 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/20 text-white text-[10px] font-mono font-bold flex items-center gap-2">
-                  <Activity className="w-3.5 h-3.5 text-[#FF5722]" />
-                  <span>SPEED SENSOR: ACTIVE</span>
-                </div>
-
-                <div className="absolute bottom-3 left-3 bg-black/70 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/20 text-white text-[10px] font-mono font-bold">
-                  30 FPS · H.264 ENCODED
+                {/* Live Telemetry Bar */}
+                <div className="grid grid-cols-2 gap-3 pt-1">
+                  <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                    <div className="text-[10px] font-bold text-[#64748B] uppercase font-mono-tech">Active Incidents</div>
+                    <div className="text-lg font-extrabold text-[#EA580C] mt-0.5">{String(stats.activeIncidents).padStart(2, '0')} Open</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                    <div className="text-[10px] font-bold text-[#64748B] uppercase font-mono-tech">Plates Logged</div>
+                    <div className="text-lg font-extrabold text-[#0F172A] mt-0.5">{stats.numberPlatesDetected} Extracted</div>
+                  </div>
                 </div>
               </div>
-
-              {/* Live Telemetry Bar */}
-              <div className="grid grid-cols-2 gap-3 pt-1">
-                <div className="p-3 rounded-2xl bg-[#FFF0E6] border border-[#FF5722]/25">
-                  <div className="text-[10px] font-extrabold text-[#78716C] uppercase">Active Incidents</div>
-                  <div className="text-xl font-black text-[#FF5722] mt-0.5">0{stats.activeIncidents} Required</div>
-                </div>
-                <div className="p-3 rounded-2xl bg-[#F6F4F0] border border-[#E6E3DD]">
-                  <div className="text-[10px] font-extrabold text-[#78716C] uppercase">Plates Logged</div>
-                  <div className="text-xl font-black text-[#1C1917] mt-0.5">{stats.numberPlatesDetected} Extracted</div>
-                </div>
-              </div>
-            </div>
+            </ThreeDTiltCard>
           </div>
         </div>
       </section>
@@ -441,155 +442,103 @@ export const LandingPage: React.FC = () => {
 
       {/* 1. FEATURES INFO SECTION */}
       <section id="features" className="py-16 max-w-[1440px] mx-auto px-6">
-        <div className="flex justify-start mb-2">
-          <button
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#CBD5E1] text-[#0F172A] hover:bg-[#F8FAFC] hover:border-[#0F172A] text-xs font-bold transition-all cursor-pointer shadow-xs"
-            title="Back to top"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 text-[#EA580C]" />
-            <span>Back to Top</span>
-          </button>
-        </div>
-
         <div className="text-center max-w-2xl mx-auto mb-12 space-y-3">
           <span className="badge-info font-bold">CORE CAPABILITIES</span>
-          <h2 className="text-3xl md:text-4xl font-black text-[#1C1917]">
-            Intelligent Traffic Enforcement Features
+          <h2 className="text-3xl md:text-4xl font-extrabold text-[#0F172A]">
+            Traffic Enforcement & Vision Capabilities
           </h2>
-          <p className="text-sm font-semibold text-[#78716C]">
-            Comprehensive multi-modal perception suite engineered for municipal traffic police and smart city control rooms.
+          <p className="text-sm font-medium text-[#475569]">
+            Multi-modal perception suite engineered for municipal traffic police and smart city control rooms.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="bg-white rounded-3xl p-8 shadow-xl border border-black/5 hover:scale-[1.02] transition-all space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-[#FFF0E6] border border-[#FF5722]/30 flex items-center justify-center">
-              <Activity className="w-6 h-6 text-[#FF5722]" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <ThreeDTiltCard maxTilt={5}>
+            <div className="bg-white rounded-2xl p-7 shadow-xs border border-[#E2E8F0] h-full space-y-4">
+              <div className="w-11 h-11 rounded-xl bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center">
+                <Activity className="w-5 h-5 text-[#EA580C]" />
+              </div>
+              <h3 className="text-lg font-bold text-[#0F172A]">Automated Speed Violation Tracking</h3>
+              <p className="text-xs text-[#475569] leading-relaxed font-medium">
+                Calculates real-time vehicle pixel displacement vectors against calibrated lane distances to identify overspeeding vehicles with precise km/h telemetry.
+              </p>
             </div>
-            <h3 className="text-xl font-extrabold text-[#1C1917]">Automated Speed Violation Tracking</h3>
-            <p className="text-xs text-[#57534E] leading-relaxed font-medium">
-              Calculates real-time vehicle pixel displacement vectors against calibrated lane distances to identify overspeeding vehicles with precise km/h telemetry.
-            </p>
-          </div>
+          </ThreeDTiltCard>
 
-          <div className="bg-white rounded-3xl p-8 shadow-xl border border-black/5 hover:scale-[1.02] transition-all space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-[#FFEBEE] border border-[#E53935]/30 flex items-center justify-center">
-              <AlertTriangle className="w-6 h-6 text-[#E53935]" />
+          <ThreeDTiltCard maxTilt={5}>
+            <div className="bg-white rounded-2xl p-7 shadow-xs border border-[#E2E8F0] h-full space-y-4">
+              <div className="w-11 h-11 rounded-xl bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-center">
+                <AlertTriangle className="w-5 h-5 text-[#DC2626]" />
+              </div>
+              <h3 className="text-lg font-bold text-[#0F172A]">Helmet & Triple Riding Detection</h3>
+              <p className="text-xs text-[#475569] leading-relaxed font-medium">
+                Detects two-wheeler riders without safety helmets and flags dangerous triple-riding violations with multi-person bounding box association.
+              </p>
             </div>
-            <h3 className="text-xl font-extrabold text-[#1C1917]">Helmet & Triple Riding Detection</h3>
-            <p className="text-xs text-[#57534E] leading-relaxed font-medium">
-              Detects two-wheeler riders without safety helmets and flags dangerous triple-riding violations with multi-person bounding box association.
-            </p>
-          </div>
+          </ThreeDTiltCard>
 
-          <div className="bg-white rounded-3xl p-8 shadow-xl border border-black/5 hover:scale-[1.02] transition-all space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-[#FFF3E0] border border-[#E65100]/30 flex items-center justify-center">
-              <Radio className="w-6 h-6 text-[#E65100]" />
+          <ThreeDTiltCard maxTilt={5}>
+            <div className="bg-white rounded-2xl p-7 shadow-xs border border-[#E2E8F0] h-full space-y-4">
+              <div className="w-11 h-11 rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] flex items-center justify-center">
+                <Radio className="w-5 h-5 text-[#0284C7]" />
+              </div>
+              <h3 className="text-lg font-bold text-[#0F172A]">Red Light & Wrong-Side Sensors</h3>
+              <p className="text-xs text-[#475569] leading-relaxed font-medium">
+                Monitors virtual stop line boundaries and directional lane flow to immediately catch red light signal jumpers and wrong-side driving.
+              </p>
             </div>
-            <h3 className="text-xl font-extrabold text-[#1C1917]">Red Light & Wrong-Side Sensors</h3>
-            <p className="text-xs text-[#57534E] leading-relaxed font-medium">
-              Monitors virtual stop line boundaries and directional lane flow to immediately catch red light signal jumpers and wrong-side driving.
-            </p>
-          </div>
+          </ThreeDTiltCard>
         </div>
       </section>
 
-      {/* 2. NEURAL OCR INFO SECTION */}
+      {/* 2. ANPR OCR & INTERACTIVE 3D TELEMETRY MESH SECTION */}
       <section id="neural-ocr" className="py-12 max-w-[1440px] mx-auto px-6">
-        <div className="flex justify-start mb-4">
-          <button
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#CBD5E1] text-[#0F172A] hover:bg-[#F8FAFC] hover:border-[#0F172A] text-xs font-bold transition-all cursor-pointer shadow-xs"
-            title="Back to top"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 text-[#EA580C]" />
-            <span>Back to Top</span>
-          </button>
-        </div>
-
-        <div className="bg-white rounded-3xl p-8 md:p-12 shadow-xl border border-black/5 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-6 space-y-6">
-            <span className="badge-warning font-bold">NEURAL PERCEPTION</span>
-            <h2 className="text-3xl md:text-4xl font-black text-[#1C1917] leading-tight">
+        <div className="bg-white rounded-2xl p-8 md:p-10 shadow-xs border border-[#E2E8F0] grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-6 space-y-5">
+            <span className="badge-warning font-bold">ANPR & 3D CORRIDOR MESH</span>
+            <h2 className="text-3xl md:text-4xl font-extrabold text-[#0F172A] leading-tight">
               High-Precision Optical Character Recognition (OCR) Engine
             </h2>
-            <p className="text-sm text-[#57534E] font-medium leading-relaxed">
-              Our neural OCR system pipeline combines deep convolutional detection (YOLO-v11) with adaptive CLAHE image enhancement and CRNN sequence modeling to read standard and non-standard license plates even in low light, rain, or motion blur.
+            <p className="text-sm text-[#475569] font-medium leading-relaxed">
+              Combines vehicle detection with rotated-plate PCA deskewing, adaptive thresholding, and multi-frame consensus voting to read license plates cleanly across angled or moving traffic feeds.
             </p>
 
-            <div className="space-y-4 pt-2">
-              <div className="flex items-start gap-4 p-4 rounded-2xl bg-[#F6F4F0] border border-[#E6E3DD]">
-                <div className="w-8 h-8 rounded-xl bg-[#FFF0E6] text-[#FF5722] font-black flex items-center justify-center shrink-0">1</div>
+            <div className="space-y-3 pt-1">
+              <div className="flex items-start gap-4 p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                <div className="w-8 h-8 rounded-lg bg-[#0F172A] text-white font-bold text-xs flex items-center justify-center shrink-0">1</div>
                 <div>
-                  <h4 className="text-xs font-bold text-[#1C1917]">Plate Bounding Box Isolation</h4>
-                  <p className="text-xs text-[#78716C] mt-0.5">Isolates vehicle license plate sub-rectangles across multi-lane streams in real-time.</p>
+                  <h4 className="text-xs font-bold text-[#0F172A]">Plate Bounding Box Isolation</h4>
+                  <p className="text-xs text-[#475569] mt-0.5">Isolates vehicle license plate sub-rectangles across multi-lane streams in real-time.</p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-4 p-4 rounded-2xl bg-[#F6F4F0] border border-[#E6E3DD]">
-                <div className="w-8 h-8 rounded-xl bg-[#FFF0E6] text-[#FF5722] font-black flex items-center justify-center shrink-0">2</div>
+              <div className="flex items-start gap-4 p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                <div className="w-8 h-8 rounded-lg bg-[#0F172A] text-white font-bold text-xs flex items-center justify-center shrink-0">2</div>
                 <div>
-                  <h4 className="text-xs font-bold text-[#1C1917]">Contrast & Dewarp Enhancement</h4>
-                  <p className="text-xs text-[#78716C] mt-0.5">Applies histogram equalization and perspective correction to fix angled or dirty plates.</p>
+                  <h4 className="text-xs font-bold text-[#0F172A]">Contrast & Deskew Enhancement</h4>
+                  <p className="text-xs text-[#475569] mt-0.5">Applies local adaptive thresholding and PCA perspective correction on tilted plates.</p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-4 p-4 rounded-2xl bg-[#F6F4F0] border border-[#E6E3DD]">
-                <div className="w-8 h-8 rounded-xl bg-[#FFF0E6] text-[#FF5722] font-black flex items-center justify-center shrink-0">3</div>
+              <div className="flex items-start gap-4 p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                <div className="w-8 h-8 rounded-lg bg-[#0F172A] text-white font-bold text-xs flex items-center justify-center shrink-0">3</div>
                 <div>
-                  <h4 className="text-xs font-bold text-[#1C1917]">Blacklist & Stolen Database Lookup</h4>
-                  <p className="text-xs text-[#78716C] mt-0.5">Instantly checks extracted alphanumeric strings against hotlists and triggers priority alerts.</p>
+                  <h4 className="text-xs font-bold text-[#0F172A]">Multi-Frame Consensus & Hotlist Match</h4>
+                  <p className="text-xs text-[#475569] mt-0.5">Consolidates character votes across tracked frames and flags matches instantly.</p>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="lg:col-span-6">
-            <div className="bg-[#F6F4F0] p-6 rounded-3xl border border-[#E6E3DD] space-y-4 shadow-xl">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase text-[#1C1917]">OCR Inspection Feed</span>
-                <span className="badge-ok">98.4% ACCURACY</span>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-white border border-[#E6E3DD] space-y-3">
-                <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-[#78716C]">Extracted Text:</span>
-                  <span className="font-mono text-sm text-[#FF5722]">MH-12-AB-9842</span>
-                </div>
-                <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-[#78716C]">Vehicle Type:</span>
-                  <span className="text-[#1C1917]">Sedan (Black)</span>
-                </div>
-                <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-[#78716C]">Blacklist Status:</span>
-                  <span className="text-[#E53935] font-extrabold">FLAGGED (Unpaid Fines)</span>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-[#FFF0E6] border border-[#FF5722]/30 text-xs font-bold text-[#FF5722] flex items-center gap-3">
-                <AlertTriangle className="w-5 h-5 shrink-0" />
-                <span>Automatic e-Challan dispatch queued for MH-12-AB-9842</span>
-              </div>
-            </div>
+          <div className="lg:col-span-6 space-y-4">
+            <ThreeDNeuralRadar height={370} />
           </div>
         </div>
       </section>
 
       {/* 4. AGENCY CONTROL INFO SECTION */}
       <section id="agency-control" className="py-12 max-w-[1440px] mx-auto px-6">
-        <div className="flex justify-start mb-4">
-          <button
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#CBD5E1] text-[#0F172A] hover:bg-[#F8FAFC] hover:border-[#0F172A] text-xs font-bold transition-all cursor-pointer shadow-xs"
-            title="Back to top"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 text-[#EA580C]" />
-            <span>Back to Top</span>
-          </button>
-        </div>
-
-        <div className="bg-white rounded-3xl p-8 md:p-12 shadow-xl border border-black/5 text-center space-y-6">
+        <div className="bg-white rounded-2xl p-8 md:p-10 shadow-xs border border-[#E2E8F0] text-center space-y-6">
           <span className="badge-warning font-bold">SMART CITY INTEGRATION</span>
           <h2 className="text-3xl md:text-5xl font-black text-[#1C1917] max-w-3xl mx-auto">
             Built for Traffic Police & Command Control Rooms
@@ -621,63 +570,53 @@ export const LandingPage: React.FC = () => {
 
       {/* 5. CONTACT DETAILS & EMAIL IDS SECTION */}
       <section id="contact" className="py-16 max-w-[1440px] mx-auto px-6">
-        <div className="flex justify-start mb-4">
-          <button
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#CBD5E1] text-[#0F172A] hover:bg-[#F8FAFC] hover:border-[#0F172A] text-xs font-bold transition-all cursor-pointer shadow-xs"
-            title="Back to top"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 text-[#EA580C]" />
-            <span>Back to Top</span>
-          </button>
-        </div>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           {/* Contact Details Column */}
           <div className="lg:col-span-5 space-y-8">
             <div className="space-y-3">
-              <span className="px-3 py-1 rounded-full bg-[#FFF0E6] border border-[#FF5722]/30 text-[#FF5722] text-xs font-extrabold">
+              <span className="px-3 py-1 rounded-full bg-[#FFF7ED] border border-[#FED7AA] text-[#EA580C] text-xs font-bold">
                 GET IN TOUCH
               </span>
-              <h2 className="text-3xl md:text-4xl font-black text-[#1C1917]">
+              <h2 className="text-3xl md:text-4xl font-extrabold text-[#0F172A]">
                 Contact Our Agency Deployment Team
               </h2>
-              <p className="text-xs md:text-sm text-[#57534E] font-medium leading-relaxed">
+              <p className="text-xs md:text-sm text-[#475569] font-medium leading-relaxed">
                 Have questions about municipal deployment, RTSP camera integration, or pilot trials? Reach out directly to our enforcement coordinators.
               </p>
             </div>
 
             <div className="space-y-6 text-sm">
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-2xl bg-[#FFF0E6] border border-[#FF5722]/30 flex items-center justify-center shrink-0 shadow-xs">
-                  <Phone className="w-5 h-5 text-[#FF5722]" />
+                <div className="w-10 h-10 rounded-xl bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center shrink-0">
+                  <Phone className="w-5 h-5 text-[#EA580C]" />
                 </div>
                 <div>
-                  <div className="font-extrabold text-[#78716C] text-xs uppercase tracking-wider">Emergency & Control Helpline</div>
-                  <div className="font-mono text-base font-black text-[#1C1917] mt-0.5">1800-ROADS-AI (Toll Free)</div>
-                  <div className="font-mono text-xs font-semibold text-[#57534E]">+91 (020) 2790-8842</div>
+                  <div className="font-bold text-[#64748B] text-xs uppercase tracking-wider">Emergency & Control Helpline</div>
+                  <div className="font-mono text-base font-extrabold text-[#0F172A] mt-0.5">1800-ROADS-911 (Toll Free)</div>
+                  <div className="font-mono text-xs font-semibold text-[#475569]">+91 (020) 2790-8842</div>
                 </div>
               </div>
 
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-2xl bg-[#FFF0E6] border border-[#FF5722]/30 flex items-center justify-center shrink-0 shadow-xs">
-                  <Mail className="w-5 h-5 text-[#FF5722]" />
+                <div className="w-10 h-10 rounded-xl bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center shrink-0">
+                  <Mail className="w-5 h-5 text-[#EA580C]" />
                 </div>
                 <div>
-                  <div className="font-extrabold text-[#78716C] text-xs uppercase tracking-wider">Official Department Email Addresses</div>
-                  <div className="font-mono text-xs font-semibold text-[#1C1917] mt-1">General Inquiries: <a href="mailto:contact@roadguard.ai" className="text-[#FF5722] underline font-bold">contact@roadguard.ai</a></div>
-                  <div className="font-mono text-xs font-semibold text-[#1C1917] mt-0.5">Police & Agency Sales: <a href="mailto:enforcement@roadguard.ai" className="text-[#FF5722] underline font-bold">enforcement@roadguard.ai</a></div>
-                  <div className="font-mono text-xs font-semibold text-[#1C1917] mt-0.5">Technical Support: <a href="mailto:support@roadguard.ai" className="text-[#FF5722] underline font-bold">support@roadguard.ai</a></div>
+                  <div className="font-bold text-[#64748B] text-xs uppercase tracking-wider">Official Department Email Addresses</div>
+                  <div className="font-mono text-xs font-semibold text-[#0F172A] mt-1">General Inquiries: <a href="mailto:contact@roadguard-traffic.in" className="text-[#EA580C] underline font-bold">contact@roadguard-traffic.in</a></div>
+                  <div className="font-mono text-xs font-semibold text-[#0F172A] mt-0.5">Police & Agency Sales: <a href="mailto:enforcement@roadguard-traffic.in" className="text-[#EA580C] underline font-bold">enforcement@roadguard-traffic.in</a></div>
+                  <div className="font-mono text-xs font-semibold text-[#0F172A] mt-0.5">Technical Support: <a href="mailto:support@roadguard-traffic.in" className="text-[#EA580C] underline font-bold">support@roadguard-traffic.in</a></div>
                 </div>
               </div>
 
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-2xl bg-[#FFF0E6] border border-[#FF5722]/30 flex items-center justify-center shrink-0 shadow-xs">
-                  <MapPin className="w-5 h-5 text-[#FF5722]" />
+                <div className="w-10 h-10 rounded-xl bg-[#FFF7ED] border border-[#FED7AA] flex items-center justify-center shrink-0">
+                  <MapPin className="w-5 h-5 text-[#EA580C]" />
                 </div>
                 <div>
-                  <div className="font-extrabold text-[#78716C] text-xs uppercase tracking-wider">Headquarters Address</div>
-                  <div className="text-xs font-semibold text-[#57534E] mt-1 leading-relaxed">
-                    RoadGuard AI Control Center, Sector 4,<br />
+                  <div className="font-bold text-[#64748B] text-xs uppercase tracking-wider">Headquarters Address</div>
+                  <div className="text-xs font-semibold text-[#475569] mt-1 leading-relaxed">
+                    RoadGuard Control Center, Sector 4,<br />
                     Smart City Technology Park, Pune, Maharashtra 411057
                   </div>
                 </div>
@@ -687,8 +626,8 @@ export const LandingPage: React.FC = () => {
 
           {/* Contact Inquiry Form Column */}
           <div className="lg:col-span-7">
-            <div className="bg-white p-8 rounded-3xl border border-black/5 space-y-6 shadow-xl">
-              <h3 className="text-xl font-extrabold text-[#1C1917]">Send Direct Message to Control Room</h3>
+            <div className="bg-white p-8 rounded-2xl border border-[#E2E8F0] space-y-6 shadow-xs">
+              <h3 className="text-xl font-bold text-[#0F172A]">Send Direct Message to Control Room</h3>
 
               {contactSuccess && (
                 <div className="p-4 rounded-2xl bg-[#E0F2FE] border border-[#0284C7]/30 text-[#0284C7] text-xs font-bold flex items-center gap-2">
@@ -759,9 +698,9 @@ export const LandingPage: React.FC = () => {
         </div>
 
         {/* Footer Bar */}
-        <div className="pt-12 mt-12 border-t border-black/10 flex flex-wrap items-center justify-between gap-4 text-xs text-[#78716C] font-semibold">
+        <div className="pt-12 mt-12 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-4 text-xs text-[#64748B] font-semibold">
           <div>
-            © 2026 RoadGuard AI Urban Intelligence. All rights reserved.
+            © 2026 RoadGuard Urban Intelligence. All rights reserved.
           </div>
           <div className="flex gap-6">
             <a href="#features" className="hover:text-[#1C1917] transition-colors">Privacy Policy</a>

@@ -76,9 +76,9 @@ export const Sidebar: React.FC = () => {
           return (
             <div key={group}>
               <div
-                className="px-3 mb-2 text-[11px] font-mono-tech text-[#334155] tracking-widest uppercase font-bold"
+                className="px-3 mb-2 text-[10px] font-mono-tech text-[#64748B] tracking-widest uppercase font-bold"
               >
-                // {group}
+                {group}
               </div>
               <div className="space-y-1">
                 {groupItems.map((item) => {

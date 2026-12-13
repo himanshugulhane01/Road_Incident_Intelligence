@@ -111,7 +111,7 @@ export const IncidentDetailModal: React.FC = () => {
           </div>
 
           <div className="bg-[#F8FAFC] p-3.5 rounded-2xl border border-[#E2E8F0]">
-            <div className="text-[#64748B] text-[10px] font-bold">AI CONFIDENCE SCORE</div>
+            <div className="text-[#64748B] text-[10px] font-bold">DETECTION CONFIDENCE</div>
             <div className="text-[#0284C7] font-black mt-0.5">
               {selectedIncident.confidence.toFixed(1)}%
             </div>

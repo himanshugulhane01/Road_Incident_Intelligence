@@ -68,7 +68,7 @@ export const AuthModal: React.FC = () => {
     >
       {/* Modal Card — scrollable on small screens */}
       <div
-        className="w-full max-w-md bg-[#E5E3DC] rounded-2xl shadow-2xl border border-[#CFCDC4] relative flex flex-col select-none overflow-hidden"
+        className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-[#E2E8F0] relative flex flex-col select-none overflow-hidden"
         style={{
           maxHeight: '95vh',
         }}
@@ -76,7 +76,7 @@ export const AuthModal: React.FC = () => {
         {/* Close Button */}
         <button
           onClick={() => setIsAuthModalOpen(false)}
-          className="absolute top-4 right-4 z-10 p-2 rounded-xl bg-[#DFDDD5] hover:bg-[#161616] text-[#141414] hover:text-[#FF5722] border border-[#CFCDC4] transition-all cursor-pointer"
+          className="absolute top-4 right-4 z-10 p-2 rounded-xl bg-[#F8FAFC] hover:bg-[#0F172A] text-[#0F172A] hover:text-white border border-[#E2E8F0] transition-all cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
@@ -90,10 +90,10 @@ export const AuthModal: React.FC = () => {
             </div>
             <div>
               <h2 className="text-2xl font-display tracking-wider text-[#141414]">
-                ROADGUARD <span className="text-[#161616] bg-[#FF5722] text-white px-1.5 py-0.5 rounded-sm">AI</span>
+                ROADGUARD
               </h2>
               <p className="text-xs font-mono-tech text-[#55534E] mt-0.5">
-                {authMode === 'login' ? '// SIGN IN TO COMMAND CENTER' : '// REGISTER NEW OPERATOR ACCOUNT'}
+                {authMode === 'login' ? 'SIGN IN TO COMMAND CENTER' : 'REGISTER NEW OPERATOR ACCOUNT'}
               </p>
             </div>
           </div>

@@ -9,28 +9,18 @@ export const PersonsPage: React.FC = () => {
   return (
     <div className="space-y-6 select-none">
       {/* Header Banner */}
-      <div
-        className="glass-panel rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4"
-        style={{
-          background: 'linear-gradient(135deg, #FFFFFF 0%, #FFF5F0 100%)',
-          border: '1px solid rgba(255, 87, 34, 0.15)',
-          boxShadow: '0 12px 36px -4px rgba(255, 87, 34, 0.12)',
-        }}
-      >
-        <div className="flex items-center gap-4">
-          <div
-            className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-md"
-            style={{ background: 'linear-gradient(135deg, #FF7043, #FF5722)' }}
-          >
-            <Users className="w-6 h-6 text-white" />
+      <div className="bg-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 border border-[#E2E8F0] shadow-xs">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-[#0F172A] text-[#EA580C] shrink-0">
+            <Users className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-lg font-extrabold flex items-center gap-2.5 text-[#1C1917]">
+            <h1 className="text-lg font-bold flex items-center gap-2.5 text-[#0F172A]">
               <span>Pedestrian & Two-Wheeler Rider Forensics</span>
-              <span className="badge-ok font-bold">POSE ESTIMATION ACTIVE</span>
+              <span className="badge-ok font-bold">POSE TRACKING ACTIVE</span>
             </h1>
-            <p className="text-xs mt-1 font-semibold text-[#78716C]">
-              Optical pose estimation for crosswalk pedestrians, two-wheeler riders, and pillion passengers
+            <p className="text-xs mt-0.5 font-medium text-[#64748B]">
+              Optical pose tracking for crosswalk pedestrians, two-wheeler riders, and pillion passengers
             </p>
           </div>
         </div>
@@ -38,7 +28,7 @@ export const PersonsPage: React.FC = () => {
         <div className="flex items-center gap-3">
           <button
             onClick={() => exportDataAsCSV(persons as unknown as Record<string, unknown>[], 'RoadGuard_Persons')}
-            className="btn-primary flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-extrabold shadow-md"
+            className="h-9 btn-primary flex items-center gap-2 px-4 py-0 rounded-xl text-xs font-bold"
           >
             <Download className="w-4 h-4 text-white" /> <span>Export CSV</span>
           </button>

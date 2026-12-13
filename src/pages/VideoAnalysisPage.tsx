@@ -9,6 +9,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { VideoPlayer } from '../components/video/VideoPlayer';
 import { VideoUploadModal } from '../components/video/VideoUploadModal';
+import { DetectedPlatesPanel } from '../components/video/DetectedPlatesPanel';
 import { DEMO_SCENARIO_EVENTS } from '../detection';
 import { formatTime, getSeverityBadgeClass } from '../utils/helpers';
 
@@ -21,15 +22,25 @@ export const VideoAnalysisPage: React.FC = () => {
     setPlaybackSpeed,
     setSelectedVehicle,
     vehicles,
+    filteredTimelineEvents,
+    videoSourceType,
   } = useApp();
 
   const [isUploadModalOpen, setIsUploadModalOpen] = useState<boolean>(false);
   const [selectedMilestone, setSelectedMilestone] = useState<string>('DET-003');
 
-  const activeEvent = DEMO_SCENARIO_EVENTS.find((e) => e.id === selectedMilestone) || DEMO_SCENARIO_EVENTS[2];
+  const eventsList =
+    videoSourceType === 'UPLOADED'
+      ? filteredTimelineEvents
+      : filteredTimelineEvents.length > 0
+      ? filteredTimelineEvents
+      : DEMO_SCENARIO_EVENTS;
+
+  const activeEvent =
+    eventsList.find((e) => e.id === selectedMilestone) || eventsList[0] || DEMO_SCENARIO_EVENTS[0];
 
   const stepFrame = (seconds: number) => {
-    setVideoCurrentTime((prev) => Math.max(0, prev + seconds));
+    seekVideo(Math.max(0, videoCurrentTime + seconds));
   };
 
   return (
@@ -65,43 +76,43 @@ export const VideoAnalysisPage: React.FC = () => {
           <VideoPlayer onOpenUploadModal={() => setIsUploadModalOpen(true)} />
 
           {/* Frame Stepping Controls Bar */}
-          <div className="bg-white rounded-2xl p-4 shadow-xs border border-[#CBD5E1] flex flex-wrap items-center justify-between gap-4 text-xs">
+          <div className="bg-white rounded-2xl p-4 shadow-xs border border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[#334155] font-bold">Frame Step:</span>
+              <span className="text-[#475569] font-bold mr-1">Frame Step:</span>
               <button
                 onClick={() => stepFrame(-1)}
-                className="btn-ghost flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold"
+                className="h-9 btn-ghost flex items-center gap-1 px-3 py-0 rounded-xl text-xs font-semibold"
               >
                 <SkipBack className="w-3.5 h-3.5" /> -1s
               </button>
               <button
                 onClick={() => stepFrame(-0.033)}
-                className="btn-ghost px-3 py-1.5 rounded-xl text-xs font-semibold"
+                className="h-9 btn-ghost px-3 py-0 rounded-xl text-xs font-semibold"
               >
-                -1 Frame (33ms)
+                -1 Frame
               </button>
               <button
                 onClick={() => stepFrame(0.033)}
-                className="btn-ghost px-3 py-1.5 rounded-xl text-xs font-semibold"
+                className="h-9 btn-ghost px-3 py-0 rounded-xl text-xs font-semibold"
               >
-                +1 Frame (33ms)
+                +1 Frame
               </button>
               <button
                 onClick={() => stepFrame(1)}
-                className="btn-ghost flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold"
+                className="h-9 btn-ghost flex items-center gap-1 px-3 py-0 rounded-xl text-xs font-semibold"
               >
                 +1s <SkipForward className="w-3.5 h-3.5" />
               </button>
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-[#334155] font-bold">Speed:</span>
-              <div className="flex items-center gap-1 bg-[#F8FAFC] p-1 rounded-xl border border-[#CBD5E1]">
+              <span className="text-[#475569] font-bold">Speed:</span>
+              <div className="h-9 flex items-center gap-1 bg-[#F8FAFC] px-1 rounded-xl border border-[#E2E8F0]">
                 {[0.25, 0.5, 1, 1.5, 2].map((spd) => (
                   <button
                     key={spd}
                     onClick={() => setPlaybackSpeed(spd)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-mono-tech font-bold transition-all ${
+                    className={`px-2.5 py-1 rounded-lg text-xs font-mono-tech font-bold transition-all cursor-pointer ${
                       playbackSpeed === spd
                         ? 'bg-[#0F172A] text-white shadow-xs'
                         : 'text-[#475569] hover:text-[#0F172A]'
@@ -115,8 +126,10 @@ export const VideoAnalysisPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Right Column: Keyframe Milestone Inspection */}
+        {/* Right Column: Detected Number Plates & Keyframe Milestone Inspection */}
         <div className="space-y-5">
+          <DetectedPlatesPanel maxHeightClass="max-h-[260px]" />
+
           <div className="bg-white rounded-2xl p-5 shadow-xs border border-[#CBD5E1] space-y-4">
             <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
               <div className="flex items-center gap-2">
@@ -190,27 +203,33 @@ export const VideoAnalysisPage: React.FC = () => {
                 Select Forensic Milestone
               </div>
               <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                {DEMO_SCENARIO_EVENTS.map((evt) => (
-                  <button
-                    key={evt.id}
-                    onClick={() => {
-                      setSelectedMilestone(evt.id);
-                      seekVideo(evt.timestamp);
-                    }}
-                    className={`w-full p-3 rounded-xl border text-left text-xs transition-all flex items-center justify-between cursor-pointer ${
-                      selectedMilestone === evt.id
-                        ? 'bg-[#0F172A] text-white font-bold border-[#0F172A] shadow-xs'
-                        : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#334155] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
-                    }`}
-                  >
-                    <span className="truncate max-w-[200px]">
-                      {evt.timeFormatted} — {evt.label}
-                    </span>
-                    <span className={`text-xs font-mono-tech ${selectedMilestone === evt.id ? 'text-[#EA580C]' : 'text-[#0284C7]'}`}>
-                      {evt.confidence.toFixed(0)}%
-                    </span>
-                  </button>
-                ))}
+                {eventsList.length === 0 ? (
+                  <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#64748B]">
+                    Scanning uploaded video for vehicles & number plates...
+                  </div>
+                ) : (
+                  eventsList.map((evt) => (
+                    <button
+                      key={evt.id}
+                      onClick={() => {
+                        setSelectedMilestone(evt.id);
+                        seekVideo(evt.timestamp);
+                      }}
+                      className={`w-full p-3 rounded-xl border text-left text-xs transition-all flex items-center justify-between cursor-pointer ${
+                        selectedMilestone === evt.id
+                          ? 'bg-[#0F172A] text-white font-bold border-[#0F172A] shadow-xs'
+                          : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#334155] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
+                      }`}
+                    >
+                      <span className="truncate max-w-[200px]">
+                        {evt.timeFormatted} — {evt.label}
+                      </span>
+                      <span className={`text-xs font-mono-tech ${selectedMilestone === evt.id ? 'text-[#EA580C]' : 'text-[#0284C7]'}`}>
+                        {evt.confidence.toFixed(0)}%
+                      </span>
+                    </button>
+                  ))
+                )}
               </div>
             </div>
           </div>

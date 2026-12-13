@@ -58,8 +58,8 @@ export const AnalyticsPage: React.FC = () => {
   // Apache ECharts Option: Overall Perception & Enforcement Process Flow Graph
   const apacheProcessGraphOption = {
     title: {
-      text: 'AI Neural Perception & Dispatch Pipeline',
-      subtext: 'Apache ECharts Interactive Process Flow Graph',
+      text: 'Vision Perception & Dispatch Pipeline',
+      subtext: 'Interactive Process Flow Graph',
       left: 'center',
       textStyle: {
         fontSize: 14,
@@ -98,16 +98,16 @@ export const AnalyticsPage: React.FC = () => {
         },
         data: [
           { name: 'RTSP Stream', value: '1080p 30FPS Feed', itemStyle: { color: '#0284C7' } },
-          { name: 'YOLO-v11 AI', value: 'Multi-Object Perception', itemStyle: { color: '#EA580C' } },
+          { name: 'YOLO-v11 Vision', value: 'Multi-Object Perception', itemStyle: { color: '#EA580C' } },
           { name: 'CRNN OCR', value: 'ANPR Plate Reader', itemStyle: { color: '#16A34A' } },
           { name: 'DeepSORT', value: 'Kalman Trajectory', itemStyle: { color: '#9333EA' } },
           { name: 'Rules Engine', value: 'Infraction Check', itemStyle: { color: '#DC2626' } },
           { name: 'e-Challan Portal', value: 'Push Dispatch', itemStyle: { color: '#059669' } },
         ],
         links: [
-          { source: 'RTSP Stream', target: 'YOLO-v11 AI' },
-          { source: 'YOLO-v11 AI', target: 'CRNN OCR' },
-          { source: 'YOLO-v11 AI', target: 'DeepSORT' },
+          { source: 'RTSP Stream', target: 'YOLO-v11 Vision' },
+          { source: 'YOLO-v11 Vision', target: 'CRNN OCR' },
+          { source: 'YOLO-v11 Vision', target: 'DeepSORT' },
           { source: 'CRNN OCR', target: 'Rules Engine' },
           { source: 'DeepSORT', target: 'Rules Engine' },
           { source: 'Rules Engine', target: 'e-Challan Portal' },
@@ -167,29 +167,19 @@ export const AnalyticsPage: React.FC = () => {
   return (
     <div className="space-y-6 select-none">
       {/* Header Banner */}
-      <div
-        className="glass-panel rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4"
-        style={{
-          background: 'linear-gradient(135deg, #FFFFFF 0%, #FFF5F0 100%)',
-          border: '1px solid rgba(255, 87, 34, 0.15)',
-          boxShadow: '0 12px 36px -4px rgba(255, 87, 34, 0.12)',
-        }}
-      >
-        <div className="flex items-center gap-4">
-          <div
-            className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-md"
-            style={{ background: 'linear-gradient(135deg, #FF7043, #FF5722)' }}
-          >
-            <TrendingUp className="w-6 h-6 text-white" />
+      <div className="bg-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 border border-[#E2E8F0] shadow-xs">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-[#0F172A] text-[#EA580C] shrink-0">
+            <TrendingUp className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-lg font-extrabold flex items-center gap-2.5 text-[#1C1917]">
-              <span>Traffic & Road Safety Intelligence Analytics</span>
+            <h1 className="text-lg font-bold flex items-center gap-2.5 text-[#0F172A]">
+              <span>Traffic & Road Safety Analytics</span>
               <span className="badge-ok font-bold">
-                AI METRICS ACTIVE
+                METRICS ACTIVE
               </span>
             </h1>
-            <p className="text-xs mt-1 font-semibold text-[#78716C]">
+            <p className="text-xs mt-0.5 font-medium text-[#64748B]">
               Temporal distribution, camera violation density, and predictive safety telemetry
             </p>
           </div>

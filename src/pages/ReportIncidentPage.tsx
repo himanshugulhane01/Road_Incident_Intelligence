@@ -119,26 +119,16 @@ export const ReportIncidentPage: React.FC = () => {
   return (
     <div className="space-y-6 select-none max-w-4xl mx-auto">
       {/* Header Banner */}
-      <div
-        className="glass-panel rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4"
-        style={{
-          background: 'linear-gradient(135deg, #FFFFFF 0%, #FFF5F0 100%)',
-          border: '1px solid rgba(255, 87, 34, 0.15)',
-          boxShadow: '0 12px 36px -4px rgba(255, 87, 34, 0.12)',
-        }}
-      >
-        <div className="flex items-center gap-4">
-          <div
-            className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-md"
-            style={{ background: 'linear-gradient(135deg, #FF7043, #FF5722)' }}
-          >
-            <ShieldAlert className="w-6 h-6 text-white" />
+      <div className="bg-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 border border-[#E2E8F0] shadow-xs">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-[#0F172A] text-[#EA580C] shrink-0">
+            <ShieldAlert className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-lg font-extrabold text-[#1C1917]">
+            <h1 className="text-lg font-bold text-[#0F172A]">
               Report Road Incident & Violation
             </h1>
-            <p className="text-xs mt-1 font-semibold text-[#78716C]">
+            <p className="text-xs mt-0.5 font-medium text-[#64748B]">
               Manually log a traffic infraction to dispatch push alerts and e-challan records
             </p>
           </div>
@@ -146,7 +136,7 @@ export const ReportIncidentPage: React.FC = () => {
       </div>
 
       {/* Form Container */}
-      <div className="bg-white rounded-3xl p-8 shadow-xl border border-black/5 space-y-6">
+      <div className="bg-white rounded-2xl p-6 md:p-8 shadow-xs border border-[#E2E8F0] space-y-6">
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Row 1: Type + Severity */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">

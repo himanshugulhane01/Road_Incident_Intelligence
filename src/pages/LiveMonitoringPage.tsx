@@ -3,6 +3,7 @@ import { VideoPlayer } from '../components/video/VideoPlayer';
 import { DetectionFilterBar } from '../components/video/DetectionFilterBar';
 import { DetectionTimeline } from '../components/video/DetectionTimeline';
 import { OCRInspectionPanel } from '../components/video/OCRInspectionPanel';
+import { DetectedPlatesPanel } from '../components/video/DetectedPlatesPanel';
 import { VideoUploadModal } from '../components/video/VideoUploadModal';
 import { AlertSidebar } from '../components/layout/AlertSidebar';
 import { useApp } from '../context/AppContext';
@@ -17,7 +18,15 @@ const getSeverityStyle = (sev: string): React.CSSProperties => {
 
 export const LiveMonitoringPage: React.FC = () => {
   const [isUploadModalOpen, setIsUploadModalOpen] = useState<boolean>(false);
-  const { activeDetections, isAnalysisActive, setSelectedVehicle, vehicles, activeFilters } = useApp();
+  const {
+    activeDetections,
+    isAnalysisActive,
+    setSelectedVehicle,
+    vehicles,
+    activeFilters,
+    videoSourceType,
+    scanProgress,
+  } = useApp();
 
   return (
     <div className="flex flex-col lg:flex-row h-full gap-6 select-none items-start">
@@ -31,18 +40,24 @@ export const LiveMonitoringPage: React.FC = () => {
             </div>
             <div>
               <h1 className="text-lg font-bold flex items-center gap-2.5 text-[#0F172A] leading-tight">
-                <span>Live CCTV & AI Perception Feed</span>
+                <span>Live CCTV & Traffic Vision Feed</span>
                 <span className="badge-info font-bold text-[10px]">REAL-TIME</span>
               </h1>
               <p className="text-xs mt-0.5 font-medium text-[#475569]">
-                Bounding box projections · OCR extraction · Multi-class violation detection
+                Bounding box projections · ANPR OCR extraction · Multi-class violation tracking
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1]">
+          <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
             <Zap className="w-4 h-4 text-[#EA580C]" />
             <span className="text-xs font-bold font-mono-tech text-[#0F172A]">
-              {isAnalysisActive ? 'NEURAL ENGINE: ONLINE' : 'SIMULATION MODE (YOLO-Ready)'}
+              {videoSourceType === 'UPLOADED'
+                ? scanProgress.status === 'SCANNING' || scanProgress.status === 'LOADING_MODELS'
+                  ? `ANPR SCANNING (${scanProgress.platesFound} PLATES)`
+                  : `ANPR ENGINE (${scanProgress.platesFound} PLATES)`
+                : isAnalysisActive
+                ? 'VISION ENGINE: ONLINE'
+                : 'SIMULATION MODE'}
             </span>
           </div>
         </div>
@@ -53,9 +68,14 @@ export const LiveMonitoringPage: React.FC = () => {
         {/* Filter Bar */}
         <DetectionFilterBar />
 
-        {/* Dual Panel: OCR Inspection + Active Frame Detections */}
+        {/* Dual Panel: OCR Inspection + Detected Plates List */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
           <OCRInspectionPanel />
+          <DetectedPlatesPanel maxHeightClass="max-h-[280px]" />
+        </div>
+
+        {/* Active Frame Detections */}
+        <div className="grid grid-cols-1 gap-5 items-stretch">
 
           {/* Active Frame Detections */}
           <div className="light-card rounded-2xl p-4 flex flex-col justify-between select-none border border-[#CBD5E1] bg-white shadow-xs">

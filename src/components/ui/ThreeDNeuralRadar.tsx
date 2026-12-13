@@ -298,25 +298,25 @@ export const ThreeDNeuralRadar: React.FC<{
       {/* 3D Canvas Context */}
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full block" />
 
-      {/* Futuristic HUD Overlay */}
-      <div className="absolute top-4 left-4 flex items-center gap-3 bg-[#0F172A]/80 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-[#334155]">
-        <div className="w-2.5 h-2.5 rounded-full bg-[#10B981] animate-ping" />
-        <span className="text-xs font-mono-tech font-bold text-[#F8FAFC] tracking-wider flex items-center gap-2">
+      {/* Telemetry HUD Overlay */}
+      <div className="absolute top-4 left-4 flex items-center gap-2.5 bg-[#0F172A]/85 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-[#334155]">
+        <div className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
+        <span className="text-[11px] font-mono-tech font-bold text-[#F8FAFC] tracking-wider flex items-center gap-2">
           <Radio className="w-3.5 h-3.5 text-[#38BDF8]" />
-          3D NEURAL PERCEPTION RADAR
+          3D CORRIDOR TELEMETRY MESH
         </span>
       </div>
 
       <div className="absolute top-4 right-4 flex items-center gap-2">
         <button
           onClick={() => setIsRotating(!isRotating)}
-          className={`px-3 py-1.5 rounded-xl text-xs font-mono-tech font-semibold transition-all border ${
+          className={`px-3 py-1.5 rounded-xl text-[11px] font-mono-tech font-semibold transition-all border cursor-pointer ${
             isRotating
               ? 'bg-[#EA580C] text-white border-[#C2410C]'
               : 'bg-[#1E293B] text-[#CBD5E1] border-[#334155] hover:bg-[#334155]'
           }`}
         >
-          {isRotating ? '⏸ 3D ROTATE' : '▶ RESUME'}
+          {isRotating ? 'PAUSE ORBIT' : 'RESUME ORBIT'}
         </button>
       </div>
 

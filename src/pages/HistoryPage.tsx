@@ -21,35 +21,25 @@ export const HistoryPage: React.FC = () => {
   return (
     <div className="space-y-6 select-none">
       {/* Header Banner */}
-      <div
-        className="glass-panel rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4"
-        style={{
-          background: 'linear-gradient(135deg, #FFFFFF 0%, #FFF5F0 100%)',
-          border: '1px solid rgba(255, 87, 34, 0.15)',
-          boxShadow: '0 12px 36px -4px rgba(255, 87, 34, 0.12)',
-        }}
-      >
-        <div className="flex items-center gap-4">
-          <div
-            className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-md"
-            style={{ background: 'linear-gradient(135deg, #FF7043, #FF5722)' }}
-          >
-            <History className="w-6 h-6 text-white" />
+      <div className="bg-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 border border-[#E2E8F0] shadow-xs">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-[#0F172A] text-[#EA580C] shrink-0">
+            <History className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-lg font-extrabold flex items-center gap-2.5 text-[#1C1917]">
+            <h1 className="text-lg font-bold flex items-center gap-2.5 text-[#0F172A]">
               <span>Detection Events Forensics History</span>
               <span className="badge-info font-bold">{detectionHistory.length} EVENTS LOGGED</span>
             </h1>
-            <p className="text-xs mt-1 font-semibold text-[#78716C]">
-              Chronological forensic audit trail of neural vision perception events
+            <p className="text-xs mt-0.5 font-medium text-[#64748B]">
+              Chronological forensic audit trail of video and camera detection events
             </p>
           </div>
         </div>
         <div className="flex items-center gap-3">
           <button
             onClick={() => exportDataAsCSV(detectionHistory.map(d => ({ DetectionID: d.id, Time: d.timeFormatted, Type: d.type, Label: d.label, Confidence: `${d.confidence}%`, Camera: d.cameraId, Severity: d.severity, Plate: d.numberPlate || 'N/A' })), 'RoadGuard_Detection_History')}
-            className="btn-primary flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-extrabold shadow-md"
+            className="h-9 btn-primary flex items-center gap-2 px-4 py-0 rounded-xl text-xs font-bold"
           >
             <Download className="w-4 h-4 text-white" /> <span>Export CSV</span>
           </button>
@@ -57,27 +47,28 @@ export const HistoryPage: React.FC = () => {
       </div>
 
       {/* Filter Bar */}
-      <div className="bg-white rounded-3xl p-5 shadow-lg border border-black/5 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3 flex-1 max-w-md">
+      <div className="bg-white rounded-2xl p-4 shadow-xs border border-[#E2E8F0] flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3 flex-1 min-w-[240px] max-w-md">
           <div className="relative w-full">
-            <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-[#FF5722]" />
+            <Search className="w-4 h-4 absolute left-3.5 top-3 text-[#EA580C]" />
             <input
               type="text"
               placeholder="Search event ID, label, plate, or tracking ID..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="input-field pl-10 text-xs font-semibold"
+              className="input-field pl-10 h-10 text-xs font-semibold"
             />
           </div>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
-            <Filter className="w-3.5 h-3.5 text-[#FF5722]" />
-            <span className="text-xs font-extrabold text-[#78716C]">Type:</span>
+            <Filter className="w-3.5 h-3.5 text-[#EA580C]" />
+            <span className="text-xs font-bold text-[#475569]">Type:</span>
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="input-field text-xs font-bold"
+              className="input-field h-10 py-0 text-xs font-bold"
+              style={{ width: 'auto' }}
             >
               <option value="ALL">All Event Types</option>
               <option value="NUMBER_PLATE">Number Plate</option>

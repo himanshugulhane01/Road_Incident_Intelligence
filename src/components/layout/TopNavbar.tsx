@@ -45,8 +45,9 @@ export const TopNavbar: React.FC = () => {
     >
       {/* 1. Left: Brand Logo & Title */}
       <div
-        className="flex items-center gap-3.5"
+        className="flex items-center gap-3 cursor-pointer"
         id="brand-logo-button"
+        onClick={() => setCurrentRoute('dashboard')}
       >
         <div
           className="w-10 h-10 rounded-xl flex items-center justify-center shadow-xs shrink-0 bg-[#0F172A] text-[#EA580C]"
@@ -55,15 +56,15 @@ export const TopNavbar: React.FC = () => {
         </div>
         <div className="flex flex-col justify-center">
           <div className="flex items-center gap-2 leading-none">
-            <span className="font-display tracking-tight text-xl font-bold text-[#0F172A]">
-              ROADGUARD <span className="text-white bg-[#EA580C] px-1.5 py-0.5 rounded text-base font-bold ml-0.5">AI</span>
+            <span className="font-display tracking-tight text-lg font-extrabold text-[#0F172A]">
+              ROADGUARD
             </span>
-            <span className="text-[10px] px-2 py-0.5 rounded bg-[#F1F5F9] text-[#EA580C] font-mono-tech border border-[#CBD5E1] font-bold">
-              v2.6 PLATFORM
+            <span className="text-[10px] px-2 py-0.5 rounded-md bg-[#FFF7ED] text-[#EA580C] font-mono-tech border border-[#FED7AA] font-bold">
+              ANPR
             </span>
           </div>
-          <p className="text-[11px] font-semibold text-[#475569] mt-0.5 hidden sm:block tracking-wide">
-            URBAN TRAFFIC INTELLIGENCE
+          <p className="text-[11px] font-medium text-[#64748B] mt-0.5 hidden sm:block tracking-wide">
+            Urban Traffic Intelligence
           </p>
         </div>
       </div>

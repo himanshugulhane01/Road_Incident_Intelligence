@@ -1,9 +1,15 @@
 import React from 'react';
-import { CreditCard, CheckCircle2, ExternalLink } from 'lucide-react';
+import { CreditCard, CheckCircle2, ExternalLink, Loader2, ScanSearch } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
 export const OCRInspectionPanel: React.FC = () => {
-  const { latestOcrDetection, setSelectedVehicle, vehicles } = useApp();
+  const {
+    latestOcrDetection,
+    setSelectedVehicle,
+    vehicles,
+    videoSourceType,
+    scanProgress,
+  } = useApp();
 
   const handleOpenVehicle = () => {
     if (!latestOcrDetection) return;
@@ -15,11 +21,29 @@ export const OCRInspectionPanel: React.FC = () => {
     if (match) setSelectedVehicle(match);
   };
 
-  const plateText = latestOcrDetection?.numberPlate || 'MH27AB1234';
-  const confidence = latestOcrDetection?.ocrConfidence || 97.4;
-  const vehicleType = latestOcrDetection?.vehicleType || 'Motorcycle';
-  const trackingId = latestOcrDetection?.trackingId || 'TRK-00821';
-  const timeStr = latestOcrDetection?.timeFormatted || '00:04';
+  const isUploaded = videoSourceType === 'UPLOADED';
+  const isScanning =
+    isUploaded &&
+    (scanProgress.status === 'LOADING_MODELS' || scanProgress.status === 'SCANNING');
+
+  const plateText = latestOcrDetection?.numberPlate
+    ? latestOcrDetection.numberPlate
+    : isUploaded
+    ? isScanning
+      ? 'SCANNING...'
+      : 'NO PLATE YET'
+    : 'MH27AB1234';
+
+  const confidence = latestOcrDetection
+    ? latestOcrDetection.ocrConfidence || latestOcrDetection.confidence
+    : isUploaded
+    ? 0
+    : 97.4;
+
+  const vehicleType = latestOcrDetection?.vehicleType || (isUploaded ? '—' : 'Motorcycle');
+  const trackingId = latestOcrDetection?.trackingId || (isUploaded ? '—' : 'TRK-00821');
+  const timeStr = latestOcrDetection?.timeFormatted || (isUploaded ? '—' : '00:04');
+  const cropUrl = latestOcrDetection?.plateCropDataUrl;
 
   return (
     <div
@@ -34,31 +58,69 @@ export const OCRInspectionPanel: React.FC = () => {
             OCR License Plate Engine
           </span>
         </div>
-        <span className="badge-warning font-bold text-[10px]">OCR ENGINE</span>
+        <span className="badge-warning font-bold text-[10px]">
+          {isUploaded ? 'REAL ANPR' : 'OCR ENGINE'}
+        </span>
       </div>
 
       {/* Plate Display */}
-      <div className="my-2.5 text-center">
-        <div className="inline-block relative px-6 py-2.5 rounded-lg font-bold text-xl tracking-widest shadow-sm"
+      <div className="my-2.5 text-center space-y-2">
+        <div
+          className="inline-block relative px-6 py-2.5 rounded-lg font-bold text-xl tracking-widest shadow-sm"
           style={{
-            background: 'linear-gradient(135deg, #FEF08A 0%, #FDE047 100%)',
+            background: latestOcrDetection || !isUploaded
+              ? 'linear-gradient(135deg, #FEF08A 0%, #FDE047 100%)'
+              : '#F1F5F9',
             color: '#0F172A',
             border: '2px solid #0F172A',
             fontFamily: "'JetBrains Mono', monospace",
             letterSpacing: '0.12em',
-          }}>
-          <div className="absolute top-1 left-2 text-[8px] font-black text-[#1E3A8A] tracking-wider">IND</div>
-          <div className="text-[#0F172A] font-extrabold">{plateText}</div>
+          }}
+        >
+          {(!isUploaded || latestOcrDetection?.numberPlate) && (
+            <div className="absolute top-1 left-2 text-[8px] font-black text-[#1E3A8A] tracking-wider">
+              IND
+            </div>
+          )}
+          <div className="text-[#0F172A] font-extrabold flex items-center justify-center gap-2">
+            {isScanning && !latestOcrDetection && (
+              <Loader2 className="w-4 h-4 animate-spin text-[#EA580C]" />
+            )}
+            <span>{plateText}</span>
+          </div>
         </div>
-        <div className="mt-1.5 text-[11px] font-medium text-[#475569]">
-          Standard High-Security Registration Plate (HSRP)
+
+        {/* Captured Plate Crop Snapshot from Real Video */}
+        {cropUrl && (
+          <div className="flex flex-col items-center gap-1 pt-1">
+            <img
+              src={cropUrl}
+              alt={`Captured plate ${plateText}`}
+              className="h-12 max-w-[200px] object-contain rounded-md border border-[#CBD5E1] bg-slate-900 shadow-xs"
+            />
+            <span className="text-[10px] font-mono-tech text-[#64748B] font-semibold">
+              Extracted Plate Crop Region
+            </span>
+          </div>
+        )}
+
+        <div className="text-[11px] font-medium text-[#475569]">
+          {isUploaded && !latestOcrDetection
+            ? isScanning
+              ? scanProgress.message
+              : 'No plate locked yet — pause on a clear vehicle frame and click "SCAN FRAME".'
+            : 'High-Security Registration Plate (ANPR OCR)'}
         </div>
       </div>
 
       {/* Telemetry Matrix */}
       <div className="grid grid-cols-2 gap-2.5">
         {[
-          { label: 'OCR CONFIDENCE', value: `${confidence.toFixed(1)}%`, color: '#15803D' },
+          {
+            label: 'OCR CONFIDENCE',
+            value: confidence > 0 ? `${confidence.toFixed(1)}%` : '—',
+            color: confidence > 0 ? '#15803D' : '#64748B',
+          },
           { label: 'VEHICLE TYPE', value: vehicleType, color: '#0F172A' },
           { label: 'TRACKING ID', value: trackingId, color: '#0F172A' },
           { label: 'DETECTION TIME', value: timeStr, color: '#334155' },
@@ -78,13 +140,27 @@ export const OCRInspectionPanel: React.FC = () => {
       {/* Footer Actions */}
       <div className="pt-3 mt-3 border-t border-[#E2E8F0] flex items-center justify-between">
         <div className="flex items-center gap-1.5 text-xs font-semibold text-[#15803D]">
-          <CheckCircle2 className="w-3.5 h-3.5" />
-          <span>Matched in Database</span>
+          {latestOcrDetection ? (
+            <>
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>
+                {latestOcrDetection.isSimulated === false
+                  ? 'Extracted from Uploaded Video'
+                  : 'Matched in Database'}
+              </span>
+            </>
+          ) : (
+            <span className="text-[#64748B] flex items-center gap-1.5">
+              <ScanSearch className="w-3.5 h-3.5 text-[#EA580C]" />
+              <span>Awaiting Plate Lock</span>
+            </span>
+          )}
         </div>
         <button
           id="ocr-view-vehicle-record-btn"
           onClick={handleOpenVehicle}
-          className="flex items-center gap-1.5 btn-ghost"
+          disabled={!latestOcrDetection}
+          className="flex items-center gap-1.5 btn-ghost disabled:opacity-50"
           style={{ padding: '5px 12px', fontSize: 11 }}
         >
           <span>View Record</span>
