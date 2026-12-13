@@ -1,4 +1,4 @@
-# 🚦 RoadGuard AI
+# 🚦 RoadGuard 
 ### AI-Powered Urban Traffic Intelligence & Automated Number Plate Recognition Platform
 
 ![Project](https://img.shields.io/badge/Project-RoadGuard%20AI-blue)
@@ -10,7 +10,7 @@
 
 ## 📌 Project Overview
 
-**RoadGuard AI** is a full-stack AI-powered Urban Traffic Intelligence and Automated Number Plate Recognition (ANPR) platform designed to automate vehicle identification, license plate detection, traffic video analysis, and incident monitoring.
+**RoadGuard ** is a full-stack AI-powered Urban Traffic Intelligence and Automated Number Plate Recognition (ANPR) platform designed to automate vehicle identification, license plate detection, traffic video analysis, and incident monitoring.
 
 The platform combines Computer Vision, Optical Character Recognition (OCR), image processing, and modern web technologies to transform traffic footage into structured and actionable information.
 
@@ -22,7 +22,7 @@ The system also provides multi-camera monitoring simulation, incident management
 
 Traditional traffic monitoring systems often depend on manual CCTV footage inspection, making vehicle identification and incident investigation time-consuming and inefficient.
 
-RoadGuard AI addresses these challenges by introducing an automated intelligence pipeline that helps:
+RoadGuard addresses these challenges by introducing an automated intelligence pipeline that helps:
 
 - Detect vehicles and pedestrians in traffic footage.
 - Identify and extract vehicle registration numbers.
@@ -127,7 +127,7 @@ RoadGuard AI addresses these challenges by introducing an automated intelligence
 
 ## 🧠 Computer Vision Techniques
 
-RoadGuard AI incorporates several image-processing and recognition techniques:
+RoadGuard incorporates several image-processing and recognition techniques:
 
 - Connected-component analysis.
 - PCA-based orientation estimation.
@@ -201,4 +201,4 @@ If you find this project interesting, consider giving the repository a star.
 
 ---
 
-**RoadGuard AI — Making Urban Traffic Monitoring Smarter Through Artificial Intelligence.**
+**RoadGuard — Making Urban Traffic Monitoring Smarter Through Artificial Intelligence.**
