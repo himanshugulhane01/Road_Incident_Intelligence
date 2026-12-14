@@ -195,10 +195,4 @@ RoadGuard incorporates several image-processing and recognition techniques:
 
 **Developer Role:** Full-Stack & Computer Vision Development
    
-## ⭐ Support
-
-If you find this project interesting, consider giving the repository a star.
-
----
-
 **RoadGuard — Making Urban Traffic Monitoring Smarter Through Artificial Intelligence.**
