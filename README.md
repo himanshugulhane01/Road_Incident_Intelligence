@@ -10,7 +10,7 @@
 
 ## 📌 Project Overview
 
-**RoadGuard ** is a full-stack AI-powered Urban Traffic Intelligence and Automated Number Plate Recognition (ANPR) platform designed to automate vehicle identification, license plate detection, traffic video analysis, and incident monitoring.
+**RoadGuard** is a full-stack AI-powered Urban Traffic Intelligence and Automated Number Plate Recognition (ANPR) platform designed to automate vehicle identification, license plate detection, traffic video analysis, and incident monitoring.
 
 The platform combines Computer Vision, Optical Character Recognition (OCR), image processing, and modern web technologies to transform traffic footage into structured and actionable information.
 
